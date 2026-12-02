@@ -1,0 +1,26 @@
+/* Base visual do Formulado: cores neutras, espaços e cantos.
+   As telas novas usam só estas variáveis. As telas antigas ainda usam as do style.css
+   e passam para cá conforme forem refeitas. */
+:root {
+  --cor-fundo: #ffffff;
+  --cor-fundo-suave: #f7f7f6;
+  --cor-borda: #e7e5e4;
+  --cor-texto: #1c1917;
+  --cor-texto-suave: #78716c;
+  --cor-destaque: #1c1917; /* botão principal preto, como no Tally */
+  --cor-sobre-destaque: #ffffff;
+  --cor-perigo: #dc2626;
+  --cor-aberto: #16a34a;
+
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-6: 24px;
+  --espaco-8: 32px;
+  --espaco-12: 48px;
+
+  --canto: 8px;
+  --canto-grande: 12px;
+  --sombra-flutuante: 0 8px 30px rgb(0 0 0 / 0.08), 0 0 0 1px var(--cor-borda);
+}

@@ -379,7 +379,7 @@ watch(conversacional, () => {
       <p v-if="erroEnvio" class="f-erro-envio">{{ erroEnvio }}</p>
     </div>
 
-    <p v-if="tema.mostrarMarca" class="f-marca">Feito com <b>Central de Pesquisas</b></p>
+    <p v-if="tema.mostrarMarca" class="f-marca">Feito com <b>Formulado</b></p>
   </div>
 </template>
 
