@@ -15,6 +15,12 @@ const estiloPlaca = computed(() => ({
   color: corEscura(cor.value) ? '#ffffff' : '#1f1b16',
 }));
 const inicial = computed(() => props.formulario.titulo.trim().charAt(0).toUpperCase() || '?');
+
+// Fechado e sem nenhuma resposta = ainda não foi publicado (até o banco ter o estado "rascunho")
+const situacao = computed(() => {
+  if (props.formulario.ativo) return 'Aberto';
+  return props.formulario.totalRespostas ? 'Encerrado' : 'Não publicado';
+});
 </script>
 
 <template>
@@ -27,7 +33,7 @@ const inicial = computed(() => props.formulario.titulo.trim().charAt(0).toUpperC
     </RouterLink>
 
     <span class="item__status" :class="{ 'item__status--aberto': formulario.ativo }">
-      {{ formulario.ativo ? 'Aberto' : 'Encerrado' }}
+      {{ situacao }}
     </span>
     <span class="item__respostas">{{ plural(formulario.totalRespostas, 'resposta', 'respostas') }}</span>
 

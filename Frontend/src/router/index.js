@@ -3,11 +3,11 @@ import { createRouter, createWebHistory } from 'vue-router';
 // Cada tela é carregada só quando é aberta (import dinâmico = arquivo JS separado)
 const routes = [
   { path: '/', name: 'inicio', component: () => import('@/modulos/formularios/InicioView.vue'), meta: { titulo: 'Meus formulários' } },
-  { path: '/formularios/novo', name: 'novo', component: () => import('@/views/EditorView.vue'), meta: { titulo: 'Nova pesquisa' } },
+  { path: '/formularios/novo', name: 'novo', component: () => import('@/modulos/editor/EditorView.vue'), meta: { titulo: 'Novo formulário' } },
   {
     path: '/formularios/:id/editar',
     name: 'editar',
-    component: () => import('@/views/EditorView.vue'),
+    component: () => import('@/modulos/editor/EditorView.vue'),
     props: true,
     meta: { titulo: 'Editor' },
   },
