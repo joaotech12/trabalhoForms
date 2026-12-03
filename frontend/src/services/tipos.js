@@ -88,16 +88,14 @@ export function temaCompleto(tema) {
 
 export function novoFormulario() {
   return {
-    titulo: 'Pesquisa sem título',
+    titulo: 'Formulário sem título',
     descricao: '',
     perguntas: [novaPergunta('texto')],
     tema: { ...TEMA_PADRAO },
     modo: 'conversacional',
     perguntaRamificacao: null,
     mensagemFinal: 'Obrigado! Sua resposta foi registrada.',
-    ativo: true,
-    pastaId: null,
-    etiquetas: [],
+    ativo: false, // só passa a aceitar respostas ao clicar em Publicar
   };
 }
 
@@ -112,8 +110,6 @@ export function dadosParaEnvio(f) {
     perguntaRamificacao: f.perguntaRamificacao || null,
     mensagemFinal: f.mensagemFinal ?? '',
     ativo: f.ativo ?? true,
-    pastaId: f.pastaId ?? null,
-    etiquetas: f.etiquetas ?? [],
   };
 }
 

@@ -281,7 +281,7 @@ onMounted(() => {
         <template v-else-if="s.chave === 'extras'">
           <label class="interruptor"><input v-model="t.mostrarProgresso" type="checkbox" /><span class="trilho"></span>Barra de progresso no topo</label>
           <label class="interruptor"><input v-model="t.mostrarNumeros" type="checkbox" /><span class="trilho"></span>Numerar as perguntas</label>
-          <label class="interruptor"><input v-model="t.mostrarMarca" type="checkbox" /><span class="trilho"></span>Rodapé "Feito com Central de Pesquisas"</label>
+          <label class="interruptor"><input v-model="t.mostrarMarca" type="checkbox" /><span class="trilho"></span>Rodapé "Feito com Formulado"</label>
         </template>
       </div>
     </section>
