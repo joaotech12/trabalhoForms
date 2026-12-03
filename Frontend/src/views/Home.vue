@@ -27,7 +27,7 @@ function submitForm() {
     email: email.value,
     password: password.value
   })
-  
+  //CHAMA O ENDPOINT DA API ENVIANDO OS DADOS DO USUÁRIO
 }
 
 function socialLogin(provider) {
@@ -61,9 +61,7 @@ function socialLogin(provider) {
       
 
         <div class="separator">
-          <span></span>
-          <span></span>
-          <span></span>
+          
         </div>
 
         <form @submit.prevent="submitForm">
@@ -110,13 +108,14 @@ function socialLogin(provider) {
           </div>
 
           <div v-if="isLogin" class="forgot-password">
-            <a href="#reset">Esqueceu Sua Senha?</a>
+          
           </div>
 
           <button type="submit" class="continue-button">
             {{ isLogin ? 'Continue' : 'Criar uma conta' }}
           </button>
 
+          <!--  -->
         </form>
 
         <div class="signup-text">
@@ -134,12 +133,7 @@ function socialLogin(provider) {
 
       </div>
 
-      <footer>
-        Ao continuar, você concorda com nossos
-        <a href="#terms">Termos de Serviço</a>
-        e
-        <a href="#privacy">Política de Privacidade</a>.
-      </footer>
+    
 
     </section>
   </main>
@@ -387,4 +381,3 @@ footer a {
   }
 }
 </style>
-
