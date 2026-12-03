@@ -10,7 +10,7 @@ const props = defineProps({
   alterado: { type: Boolean, default: false },
   salvando: { type: Boolean, default: false },
 });
-const emit = defineEmits(['update:titulo', 'salvar', 'publicar', 'compartilhar', 'previa']);
+const emit = defineEmits(['salvar', 'publicar', 'compartilhar', 'previa']);
 
 const situacao = computed(() => {
   if (props.salvando) return 'Salvando…';
@@ -24,14 +24,8 @@ const situacao = computed(() => {
       <ArrowLeft :size="18" aria-hidden="true" />
     </RouterLink>
 
-    <input
-      class="barra__titulo titulo-formulado"
-      :value="titulo"
-      maxlength="200"
-      placeholder="Formulário sem título"
-      aria-label="Título do formulário"
-      @input="emit('update:titulo', $event.target.value)"
-    />
+    <!-- O título é editado na página (aba Editar); aqui ele só aparece -->
+    <p class="barra__titulo titulo-formulado">{{ titulo || 'Formulário sem título' }}</p>
 
     <span class="barra__situacao" :class="{ 'barra__situacao--pendente': alterado }" role="status">{{ situacao }}</span>
 
@@ -74,16 +68,14 @@ const situacao = computed(() => {
 
 .barra__titulo {
   flex: 1;
-  min-width: 160px;
-  padding: var(--espaco-1) var(--espaco-2);
-  border: 1px solid transparent;
-  border-radius: var(--canto);
-  background: transparent;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
   color: var(--cor-texto);
-  font-size: 1.25rem;
+  font-size: 1.1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.barra__titulo:hover { border-color: var(--cor-borda); }
-.barra__titulo:focus { border-color: var(--cor-texto); box-shadow: none; background: var(--cor-fundo); }
 
 .barra__situacao { font-size: 0.85rem; color: var(--cor-texto-suave); }
 .barra__situacao--pendente { color: var(--cor-caneta); }

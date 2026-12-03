@@ -28,9 +28,12 @@ const janelaPrevia = ref(null);
 
 const { formulario, carregando, erroCarga, salvando, alterado, linkFinalInvalido, salvar, publicar } = useEditor(props, {
   // Mostra onde está o problema que impediu o salvamento
-  aoProblema({ aba: abaDoProblema, perguntaId }) {
+  async aoProblema({ aba: abaDoProblema, perguntaId }) {
     aba.value = abaDoProblema;
-    if (perguntaId) selecionada.value = perguntaId;
+    if (!perguntaId) return;
+    selecionada.value = perguntaId;
+    await nextTick();
+    document.getElementById(`pergunta-${perguntaId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   },
 });
 
@@ -63,7 +66,7 @@ async function aoPublicar() {
   <div v-else class="editor">
     <div class="editor__topo">
       <BarraEditor
-        v-model:titulo="formulario.titulo"
+        :titulo="formulario.titulo"
         :publicado="formulario.ativo"
         :alterado="alterado"
         :salvando="salvando"
@@ -73,19 +76,19 @@ async function aoPublicar() {
         @previa="janelaPrevia.abrir()"
       />
 
-      <nav class="abas" aria-label="Seções do formulário">
+      <nav class="editor__abas" aria-label="Seções do formulário">
         <button
           v-for="a in ABAS"
           :key="a.valor"
           type="button"
-          class="abas__item"
+          class="editor__aba"
           :aria-current="aba === a.valor ? 'page' : undefined"
           @click="aba = a.valor"
         >
           {{ a.rotulo }}
         </button>
         <!-- Respostas ainda é a tela antiga do dashboard; vira aba de verdade na etapa das respostas -->
-        <RouterLink v-if="id" :to="`/formularios/${id}/dashboard`" class="abas__item">Respostas</RouterLink>
+        <RouterLink v-if="id" :to="`/formularios/${id}/dashboard`" class="editor__aba">Respostas</RouterLink>
       </nav>
     </div>
 
@@ -117,8 +120,8 @@ async function aoPublicar() {
   border-bottom: 1px solid var(--cor-borda);
 }
 
-.abas { display: flex; gap: var(--espaco-1); padding: 0 var(--espaco-6); overflow-x: auto; }
-.abas__item {
+.editor__abas { display: flex; gap: var(--espaco-1); padding: 0 var(--espaco-6); overflow-x: auto; }
+.editor__aba {
   padding: var(--espaco-2) var(--espaco-3);
   border: 0;
   border-bottom: 2px solid transparent;
@@ -131,8 +134,8 @@ async function aoPublicar() {
   white-space: nowrap;
   cursor: pointer;
 }
-.abas__item:hover { color: var(--cor-texto); }
-.abas__item[aria-current='page'] { color: var(--cor-texto); border-bottom-color: var(--cor-caneta); }
+.editor__aba:hover { color: var(--cor-texto); }
+.editor__aba[aria-current='page'] { color: var(--cor-texto); border-bottom-color: var(--cor-caneta); }
 
 .editor__conteudo { max-width: 760px; margin: 0 auto; padding: var(--espaco-8) var(--espaco-4) var(--espaco-12); }
 .editor__conteudo--largo { max-width: 1400px; }
@@ -149,6 +152,6 @@ async function aoPublicar() {
   .aparencia__previa { position: static; }
 }
 @media (max-width: 700px) {
-  .abas { padding: 0 var(--espaco-4); }
+  .editor__abas { padding: 0 var(--espaco-4); }
 }
 </style>

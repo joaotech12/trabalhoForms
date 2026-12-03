@@ -40,6 +40,16 @@
   letter-spacing: -0.01em;
 }
 
+/* Texto só para leitores de tela: some da tela, mas continua sendo lido */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Marca-texto da caneta sob uma palavra */
 .marca-texto {
   background: linear-gradient(transparent 62%, rgb(217 71 43 / 0.22) 62%);

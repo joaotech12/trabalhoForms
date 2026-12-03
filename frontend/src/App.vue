@@ -8,10 +8,10 @@ const publico = computed(() => rota.meta.publico);
 </script>
 
 <template>
-  <header v-if="!publico" class="cabecalho">
+  <header v-if="!publico" class="topo-sistema">
     <!-- A barra "/" é a assinatura da marca: é o atalho para inserir blocos no editor -->
-    <RouterLink to="/" class="cabecalho__marca titulo-formulado">
-      Formulado<span class="cabecalho__barra" aria-hidden="true">/</span>
+    <RouterLink to="/" class="topo-sistema__marca titulo-formulado">
+      Formulado<span class="topo-sistema__barra" aria-hidden="true">/</span>
     </RouterLink>
   </header>
 
@@ -32,7 +32,7 @@ const publico = computed(() => rota.meta.publico);
 
 <style scoped>
 /* Topo do sistema: só a marca, como no Tally (53px de altura: o editor conta com isso) */
-.cabecalho {
+.topo-sistema {
   position: sticky;
   top: 0;
   z-index: 20;
@@ -43,10 +43,10 @@ const publico = computed(() => rota.meta.publico);
   background: var(--cor-papel);
   border-bottom: 1px solid var(--cor-borda);
 }
-.cabecalho__marca { font-size: 1.3rem; color: var(--cor-texto); text-decoration: none; }
-.cabecalho__barra { margin-left: 1px; color: var(--cor-caneta); }
+.topo-sistema__marca { font-size: 1.3rem; color: var(--cor-texto); text-decoration: none; }
+.topo-sistema__barra { margin-left: 1px; color: var(--cor-caneta); }
 
 @media (max-width: 600px) {
-  .cabecalho { padding: 0 var(--espaco-4); }
+  .topo-sistema { padding: 0 var(--espaco-4); }
 }
 </style>
