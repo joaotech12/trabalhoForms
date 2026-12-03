@@ -1,3 +1,22 @@
+// Testa se o endereço abre uma imagem de verdade (e não uma página, ou um site que bloqueia).
+// Desiste depois de 8 segundos.
+export function imagemAbre(endereco) {
+  return new Promise((resolver) => {
+    const imagem = new Image();
+    const desistir = setTimeout(() => resolver(false), 8000);
+    imagem.referrerPolicy = 'no-referrer';
+    imagem.onload = () => {
+      clearTimeout(desistir);
+      resolver(imagem.naturalWidth > 0);
+    };
+    imagem.onerror = () => {
+      clearTimeout(desistir);
+      resolver(false);
+    };
+    imagem.src = endereco;
+  });
+}
+
 // Reduz uma imagem escolhida pelo usuário antes de guardar em base64 no banco.
 // Ex.: uma foto de 5 MB vira um JPEG de ~200 KB, que carrega rápido no link público.
 export function reduzirImagem(arquivo, { tamanhoMaximo = 1600, formato = 'image/jpeg', qualidade = 0.82 } = {}) {

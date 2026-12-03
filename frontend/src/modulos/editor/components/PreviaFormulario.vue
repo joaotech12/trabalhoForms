@@ -18,13 +18,13 @@ const tela = ref('computador');
 </script>
 
 <template>
-  <div class="previa">
-    <div class="previa__telas" role="group" aria-label="Tamanho da tela">
+  <div class="visor">
+    <div class="visor__telas" role="group" aria-label="Tamanho da tela">
       <button
         v-for="t in TELAS"
         :key="t.valor"
         type="button"
-        class="previa__tela"
+        class="visor__tela"
         :aria-pressed="tela === t.valor"
         @click="tela = t.valor"
       >
@@ -33,17 +33,17 @@ const tela = ref('computador');
       </button>
     </div>
 
-    <div class="previa__moldura" :class="`previa__moldura--${tela}`" :style="{ height: altura }">
+    <div class="visor__moldura" :class="`visor__moldura--${tela}`" :style="{ height: altura }">
       <FormularioPublico :formulario="formulario" previa />
     </div>
   </div>
 </template>
 
 <style scoped>
-.previa { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-3); }
+.visor { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-3); }
 
-.previa__telas { display: flex; padding: 3px; border-radius: var(--canto); background: var(--cor-fundo-suave); }
-.previa__tela {
+.visor__telas { display: flex; padding: 3px; border-radius: var(--canto); background: var(--cor-fundo-suave); }
+.visor__tela {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -56,9 +56,9 @@ const tela = ref('computador');
   font-size: 0.85rem;
   cursor: pointer;
 }
-.previa__tela[aria-pressed='true'] { background: var(--cor-fundo); color: var(--cor-texto); box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
+.visor__tela[aria-pressed='true'] { background: var(--cor-fundo); color: var(--cor-texto); box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
 
-.previa__moldura {
+.visor__moldura {
   width: 100%;
   min-height: 420px;
   overflow: hidden;
@@ -67,5 +67,5 @@ const tela = ref('computador');
   background: var(--cor-fundo);
   transition: width 0.3s;
 }
-.previa__moldura--celular { width: 375px; max-width: 100%; border: 8px solid var(--cor-texto); border-radius: 32px; }
+.visor__moldura--celular { width: 375px; max-width: 100%; border: 8px solid var(--cor-texto); border-radius: 32px; }
 </style>

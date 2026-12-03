@@ -2,7 +2,7 @@
 // Escolher uma imagem: enviar arquivo (reduzido automaticamente), colar URL ou usar uma pronta
 import { ref } from 'vue';
 import { avisar } from '@/services/avisos';
-import { IMAGENS_PRONTAS, reduzirImagem } from '@/services/imagens';
+import { IMAGENS_PRONTAS, imagemAbre, reduzirImagem } from '@/services/imagens';
 import { imagemSegura } from '@/services/tema';
 
 const props = defineProps({
@@ -33,10 +33,21 @@ async function escolherArquivo(evento) {
   }
 }
 
-function usarUrl() {
+// Antes de usar, confere o formato do endereço e se a imagem abre de verdade
+async function usarUrl() {
   const endereco = url.value.trim();
-  if (endereco && !imagemSegura(endereco)) return avisar('O endereço precisa começar com http:// ou https://', 'erro');
+  if (!endereco) return;
+  if (!imagemSegura(endereco)) {
+    return avisar('Esse endereço não é aceito: ele precisa começar com http:// ou https:// e não pode ter espaços, aspas ou parênteses.', 'erro', 7000);
+  }
+  processando.value = true;
+  const abriu = await imagemAbre(endereco);
+  processando.value = false;
+  if (!abriu) {
+    return avisar('Não consegui abrir uma imagem nesse link. Clique com o botão direito na imagem e use "Copiar endereço da imagem", ou baixe e use "Enviar".', 'erro', 8000);
+  }
   emit('update:modelValue', endereco);
+  avisar('Imagem aplicada');
 }
 
 function usarPronta(endereco) {
@@ -51,7 +62,7 @@ function usarPronta(endereco) {
     <div class="linha">
       <div class="miniatura" :style="{ height: altura }">
         <img v-if="modelValue" :src="modelValue" alt="" />
-        <span v-else class="suave pequeno">{{ processando ? 'Reduzindo...' : 'sem imagem' }}</span>
+        <span v-else class="suave pequeno">{{ processando ? 'Carregando...' : 'sem imagem' }}</span>
       </div>
       <div class="botoes">
         <label class="botao pequeno">
@@ -69,7 +80,7 @@ function usarPronta(endereco) {
     </div>
     <div class="linha">
       <input v-model="url" placeholder="...ou cole o endereço (URL) de uma imagem" @keydown.enter="usarUrl" />
-      <button class="botao pequeno" @click="usarUrl">Usar</button>
+      <button type="button" class="botao pequeno" :disabled="processando" @click="usarUrl">{{ processando ? 'Testando…' : 'Usar' }}</button>
     </div>
   </div>
 </template>
