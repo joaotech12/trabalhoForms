@@ -28,7 +28,7 @@ function cliqueNoFundo(e) {
   <dialog ref="janela" class="janela" aria-labelledby="titulo-criar" @click="cliqueNoFundo">
     <div class="janela__caixa">
       <header class="janela__topo">
-        <h2 id="titulo-criar">Criar formulário</h2>
+        <h2 id="titulo-criar" class="titulo-formulado">Por onde começar?</h2>
         <button type="button" class="janela__fechar" aria-label="Fechar" @click="fechar">
           <X :size="18" aria-hidden="true" />
         </button>
@@ -37,12 +37,12 @@ function cliqueNoFundo(e) {
       <button type="button" class="opcao opcao--branco" @click="criar()">
         <FilePlus :size="20" aria-hidden="true" />
         <span>
-          <strong>Em branco</strong>
-          <small>Comece do zero</small>
+          <strong>Página em branco</strong>
+          <small>Escreva do seu jeito, pergunta por pergunta</small>
         </span>
       </button>
 
-      <h3 class="janela__subtitulo">Ou comece por um modelo</h3>
+      <h3 class="janela__subtitulo">Ou use um modelo pronto</h3>
       <ul class="modelos">
         <li v-for="modelo in MODELOS" :key="modelo.chave">
           <button type="button" class="opcao" @click="criar(modelo.chave)">
@@ -65,13 +65,14 @@ function cliqueNoFundo(e) {
   border: 0;
   border-radius: var(--canto-grande);
   box-shadow: var(--sombra-flutuante);
+  background: var(--cor-papel);
   color: var(--cor-texto);
 }
 .janela::backdrop { background: rgb(0 0 0 / 0.3); }
 
 .janela__caixa { display: flex; flex-direction: column; gap: var(--espaco-4); padding: var(--espaco-6); }
 .janela__topo { display: flex; align-items: center; justify-content: space-between; }
-.janela__topo h2 { font-size: 1.15rem; font-weight: 600; }
+.janela__topo h2 { font-size: 1.5rem; }
 .janela__subtitulo { margin-top: var(--espaco-2); font-size: 0.85rem; font-weight: 500; color: var(--cor-texto-suave); }
 
 .janela__fechar {
@@ -114,7 +115,7 @@ function cliqueNoFundo(e) {
 }
 .opcao:hover { border-color: var(--cor-texto); background: var(--cor-fundo-suave); }
 .opcao span { display: flex; flex-direction: column; gap: 2px; }
-.opcao strong { font-weight: 500; }
+.opcao strong { font-weight: 600; }
 .opcao small { font-size: 0.82rem; color: var(--cor-texto-suave); line-height: 1.4; }
 .opcao--branco { align-items: center; }
 </style>

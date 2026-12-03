@@ -9,9 +9,9 @@ const publico = computed(() => rota.meta.publico);
 
 <template>
   <header v-if="!publico" class="cabecalho">
-    <RouterLink to="/" class="cabecalho__marca">
-      <span class="cabecalho__logo" aria-hidden="true"></span>
-      Formulado
+    <!-- A barra "/" é a assinatura da marca: é o atalho para inserir blocos no editor -->
+    <RouterLink to="/" class="cabecalho__marca titulo-formulado">
+      Formulado<span class="cabecalho__barra" aria-hidden="true">/</span>
     </RouterLink>
   </header>
 
@@ -40,18 +40,11 @@ const publico = computed(() => rota.meta.publico);
   align-items: center;
   height: 53px;
   padding: 0 var(--espaco-6);
-  background: var(--cor-fundo);
+  background: var(--cor-papel);
   border-bottom: 1px solid var(--cor-borda);
 }
-.cabecalho__marca {
-  display: flex;
-  align-items: center;
-  gap: var(--espaco-2);
-  color: var(--cor-texto);
-  font-weight: 600;
-  text-decoration: none;
-}
-.cabecalho__logo { width: 18px; height: 18px; border-radius: 5px; background: var(--cor-destaque); }
+.cabecalho__marca { font-size: 1.3rem; color: var(--cor-texto); text-decoration: none; }
+.cabecalho__barra { margin-left: 1px; color: var(--cor-caneta); }
 
 @media (max-width: 600px) {
   .cabecalho { padding: 0 var(--espaco-4); }
