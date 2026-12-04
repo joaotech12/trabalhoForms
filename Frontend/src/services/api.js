@@ -34,7 +34,12 @@ export function linkPublico(id) {
   return `${window.location.origin}/f/${id}`;
 }
 
+//-----------USUARIOS------------
+export const fazerLogin = (dados)=>pedir("/api/auth/login",{ metodo: 'POST', corpo: dados }) 
+export const fazercadastro = (dados)=>pedir("/api/auth/cadastro",{ metodo: 'POST', corpo: dados })
+
 // ---------- Produtos ----------
+
 export const listarProdutos = () => pedir('/api/produtos');
 export const buscarProduto = (id) => pedir(`/api/produtos/${id}`);
 export const criarProduto = (dados) => pedir('/api/produtos', { metodo: 'POST', corpo: dados });

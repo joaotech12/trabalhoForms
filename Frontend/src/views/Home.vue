@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { fazerLogin } from '../services/api'
 
 const isLogin = ref(true)
 const showPassword = ref(false)
@@ -7,7 +8,7 @@ const showPassword = ref(false)
 const email = ref('')
 const password = ref('')
 const name = ref('')
-
+const perfil = 'usuario'
 function toggleMode() {
   isLogin.value = !isLogin.value
   email.value = ''
@@ -15,19 +16,44 @@ function toggleMode() {
   name.value = ''
 }
 
-function submitForm() {
+async function submitForm() {
   if (!email.value || !password.value) {
     alert('Preencha seu e-mail e senha.')
     return
   }
 
-  console.log({
-    type: isLogin.value ? 'login' : 'register',
-    name: name.value,
-    email: email.value,
-    password: password.value
-  })
-  //CHAMA O ENDPOINT DA API ENVIANDO OS DADOS DO USUÁRIO
+  try {
+    const token = localStorage.getItem('token')
+
+    const resposta = await fazerLogin( 
+     
+      {
+        nome: name.value,
+        email: email.value,
+        senha: password.value,
+        perfil: perfil
+      }
+    )
+
+    const dados = await resposta.json()
+
+    if (!resposta.ok) {
+      throw new Error(dados.message || 'Erro ao cadastrar usuário')
+    }
+
+    alert('Usuário cadastrado com sucesso!')
+
+    // Limpar formulário
+    nome.value = ''
+    email.value = ''
+    senha.value = ''
+    perfil.value = 'usuario'
+
+  } catch (erro) {
+    alert(erro.message)
+    console.error(erro)
+  }
+  
 }
 
 function socialLogin(provider) {
