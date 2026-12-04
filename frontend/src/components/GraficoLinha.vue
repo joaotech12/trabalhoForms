@@ -1,6 +1,4 @@
 <script setup>
-// Gráfico de linha/área em SVG. pontos: [{ rotulo, valor, total? }]
-// Aceita valores negativos (ex.: NPS -30) e pontos sem dado (valor null: a linha fica interrompida).
 import { computed, ref } from 'vue';
 
 const props = defineProps({
@@ -33,7 +31,6 @@ const coordenadas = computed(() => {
   }));
 });
 
-// Trechos contínuos (sem pontos vazios no meio)
 const trechos = computed(() => {
   const lista = [];
   let atual = [];
@@ -49,7 +46,6 @@ const trechos = computed(() => {
 const linha = (t) => t.map((c, i) => `${i ? 'L' : 'M'}${c.x},${c.y}`).join(' ');
 const preenchimento = (t) => `${linha(t)} L${t[t.length - 1].x},${yZero.value} L${t[0].x},${yZero.value} Z`;
 
-// Mostra só alguns rótulos para não amontoar
 const cadaQuantos = computed(() => Math.ceil(props.pontos.length / 7));
 </script>
 

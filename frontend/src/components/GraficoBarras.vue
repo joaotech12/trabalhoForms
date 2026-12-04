@@ -12,7 +12,6 @@ const props = defineProps({
 const emit = defineEmits(['escolher']);
 
 const maior = computed(() => Math.max(1, ...props.itens.map((i) => i.valor ?? 0)));
-// Valores negativos (ex.: NPS -20) aparecem como número, mas a barra fica vazia
 const largura = (valor) => (Math.max(0, valor ?? 0) / maior.value) * 100 + '%';
 </script>
 

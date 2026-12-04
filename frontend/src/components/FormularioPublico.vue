@@ -18,7 +18,7 @@ const props = defineProps({
 const uid = Math.random().toString(36).slice(2, 7);
 const respostas = reactive({});
 const erros = reactive({});
-const etapa = ref(-1); // -1 = tela de boas-vindas do modo conversacional
+const etapa = ref(-1);
 const direcao = ref('frente');
 const enviado = ref(false);
 const enviando = ref(false);

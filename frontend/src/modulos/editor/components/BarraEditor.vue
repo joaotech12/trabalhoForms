@@ -24,7 +24,6 @@ const situacao = computed(() => {
       <ArrowLeft :size="18" aria-hidden="true" />
     </RouterLink>
 
-    <!-- O título é editado na página (aba Editar); aqui ele só aparece -->
     <p class="barra__titulo titulo-formulado">{{ titulo || 'Formulário sem título' }}</p>
 
     <span class="barra__situacao" :class="{ 'barra__situacao--pendente': alterado }" role="status">{{ situacao }}</span>
