@@ -55,7 +55,7 @@ export function useFormularios() {
 
   async function excluir(formulario) {
     const certeza = window.confirm(
-      `Excluir "${formulario.titulo}"?\nAs respostas dele também serão apagadas. Isso não pode ser desfeito.`,
+      `Excluir "${formulario.titulo || 'Formulário sem título'}"?\nAs respostas dele também serão apagadas. Isso não pode ser desfeito.`,
     );
     if (!certeza) return;
     try {

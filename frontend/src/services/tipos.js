@@ -88,7 +88,7 @@ export function temaCompleto(tema) {
 
 export function novoFormulario() {
   return {
-    titulo: 'Formulário sem título',
+    titulo: '', // "Formulário sem título" aparece só como texto de exemplo
     descricao: '',
     perguntas: [novaPergunta('texto')],
     tema: { ...TEMA_PADRAO },

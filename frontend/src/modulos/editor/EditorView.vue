@@ -2,7 +2,6 @@
 // Editor de formulário: barra do topo, abas (Editar · Aparência · Respostas · Config) e janelas.
 // A lógica de carregar, salvar e publicar fica em useEditor.js.
 import { nextTick, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
 import PersonalizacaoTema from '@/components/PersonalizacaoTema.vue';
 import AbaConfig from './components/AbaConfig.vue';
 import AbaEditar from './components/AbaEditar.vue';
@@ -13,8 +12,6 @@ import PreviaFormulario from './components/PreviaFormulario.vue';
 import { useEditor } from './useEditor';
 
 const props = defineProps({ id: { type: String, default: '' } });
-const rota = useRoute();
-const router = useRouter();
 
 const ABAS = [
   { valor: 'editar', rotulo: 'Editar' },
@@ -26,8 +23,8 @@ const selecionada = ref(null);
 const janelaPublicar = ref(null);
 const janelaPrevia = ref(null);
 
-const { formulario, carregando, erroCarga, salvando, alterado, linkFinalInvalido, salvar, publicar } = useEditor(props, {
-  // Mostra onde está o problema que impediu o salvamento
+const { formulario, id, carregando, erroCarga, alterado, publicado, situacao, linkFinalInvalido, publicar, publicarAlteracoes } = useEditor(props, {
+  // Mostra onde está o problema que impediu de publicar
   async aoProblema({ aba: abaDoProblema, perguntaId }) {
     aba.value = abaDoProblema;
     if (!perguntaId) return;
@@ -37,20 +34,15 @@ const { formulario, carregando, erroCarga, salvando, alterado, linkFinalInvalido
   },
 });
 
-// Ao terminar de carregar: seleciona a 1ª pergunta e, se acabou de publicar (?publicado=1), mostra o link
-watch(carregando, async (aindaCarregando) => {
+// Ao terminar de carregar, começa pela aba Editar com a 1ª pergunta selecionada
+watch(carregando, (aindaCarregando) => {
   if (aindaCarregando || !formulario.value) return;
+  aba.value = 'editar';
   selecionada.value = formulario.value.perguntas[0]?.id ?? null;
-  if (rota.query.publicado) {
-    await nextTick();
-    janelaPublicar.value.abrir();
-    router.replace({ query: {} });
-  }
 });
 
 async function aoPublicar() {
-  // Formulário novo: publicar cria e muda de endereço; a janela abre na tela nova (watch acima)
-  if ((await publicar()) && props.id) janelaPublicar.value.abrir();
+  if (await publicar()) janelaPublicar.value.abrir();
 }
 </script>
 
@@ -67,10 +59,10 @@ async function aoPublicar() {
     <div class="editor__topo">
       <BarraEditor
         :titulo="formulario.titulo"
-        :publicado="formulario.ativo"
+        :publicado="publicado"
         :alterado="alterado"
-        :salvando="salvando"
-        @salvar="salvar()"
+        :situacao="situacao"
+        @publicar-alteracoes="publicarAlteracoes"
         @publicar="aoPublicar"
         @compartilhar="janelaPublicar.abrir()"
         @previa="janelaPrevia.abrir()"

@@ -77,7 +77,7 @@ const perguntasDeRamo = computed(() => props.formulario.perguntas.filter((p) => 
       <p v-if="id" class="suave pequeno" style="margin-top: 12px">
         Link público: <a :href="`/f/${id}`" target="_blank" rel="noopener">{{ linkPublico(id) }}</a>
       </p>
-      <p v-else class="suave pequeno" style="margin-top: 12px">O link é criado quando você salvar o formulário.</p>
+      <p v-else class="suave pequeno" style="margin-top: 12px">O link aparece assim que você começar a escrever o formulário.</p>
     </div>
   </section>
 </template>

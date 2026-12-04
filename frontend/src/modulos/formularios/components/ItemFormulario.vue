@@ -14,7 +14,8 @@ const estiloPlaca = computed(() => ({
   background: cor.value,
   color: corEscura(cor.value) ? '#ffffff' : '#1f1b16',
 }));
-const inicial = computed(() => props.formulario.titulo.trim().charAt(0).toUpperCase() || '?');
+const nome = computed(() => props.formulario.titulo.trim() || 'Formulário sem título'); // rascunho pode não ter título
+const inicial = computed(() => nome.value.charAt(0).toUpperCase());
 
 // Fechado e sem nenhuma resposta = ainda não foi publicado (até o banco ter o estado "rascunho")
 const situacao = computed(() => {
@@ -28,7 +29,7 @@ const situacao = computed(() => {
     <span class="item__placa titulo-formulado" :style="estiloPlaca" aria-hidden="true">{{ inicial }}</span>
 
     <RouterLink :to="`/formularios/${formulario.id}/editar`" class="item__link">
-      <span class="item__titulo">{{ formulario.titulo }}</span>
+      <span class="item__titulo">{{ nome }}</span>
       <span class="item__detalhe">editado {{ tempoRelativo(formulario.atualizadoEm) }}</span>
     </RouterLink>
 
@@ -37,7 +38,7 @@ const situacao = computed(() => {
     </span>
     <span class="item__respostas">{{ plural(formulario.totalRespostas, 'resposta', 'respostas') }}</span>
 
-    <MenuAcoes class="item__menu" :titulo="formulario.titulo" @escolher="$emit('acao', $event)" />
+    <MenuAcoes class="item__menu" :titulo="nome" @escolher="$emit('acao', $event)" />
   </li>
 </template>
 

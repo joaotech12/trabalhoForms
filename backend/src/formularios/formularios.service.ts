@@ -189,18 +189,13 @@ export class FormulariosService {
     };
   }
 
-  // Regras que o class-validator sozinho não consegue conferir
+  // Regras que o class-validator sozinho não consegue conferir.
+  // As de estrutura valem sempre; as de "pronto para responder" só para formulário aberto.
   private validarEstrutura(dados: FormularioDto) {
     const vistos = new Set<string>();
     for (const [i, p] of dados.perguntas.entries()) {
       const nome = `Pergunta ${i + 1}`;
       if (vistos.has(p.id)) throw new BadRequestException(`${nome}: id repetido (${p.id})`);
-      if (!p.titulo.trim()) throw new BadRequestException(`${nome}: escreva o enunciado`);
-      if (['unica', 'multipla', 'lista'].includes(p.tipo)) {
-        const opcoes = (p.opcoes ?? []).map((o) => o.trim()).filter(Boolean);
-        if (opcoes.length === 0) throw new BadRequestException(`${nome}: adicione pelo menos uma opção`);
-        if (new Set(opcoes).size !== opcoes.length) throw new BadRequestException(`${nome}: há opções repetidas`);
-      }
       // A condição só pode olhar para perguntas que vêm ANTES (senão nunca teria resposta)
       for (const c of p.condicoes ?? []) {
         if (!vistos.has(c.perguntaId)) {
@@ -208,6 +203,22 @@ export class FormulariosService {
         }
       }
       vistos.add(p.id);
+    }
+    if (dados.ativo ?? true) this.validarCompleto(dados);
+  }
+
+  // O rascunho é salvo sozinho enquanto a pessoa escreve, então pode estar pela metade
+  private validarCompleto(dados: FormularioDto) {
+    if (!dados.titulo.trim()) throw new BadRequestException('Informe o título do formulário');
+    if (!dados.perguntas.length) throw new BadRequestException('Adicione pelo menos uma pergunta');
+    for (const [i, p] of dados.perguntas.entries()) {
+      const nome = `Pergunta ${i + 1}`;
+      if (!p.titulo.trim()) throw new BadRequestException(`${nome}: escreva o enunciado`);
+      if (['unica', 'multipla', 'lista'].includes(p.tipo)) {
+        const opcoes = (p.opcoes ?? []).map((o) => o.trim()).filter(Boolean);
+        if (opcoes.length === 0) throw new BadRequestException(`${nome}: adicione pelo menos uma opção`);
+        if (new Set(opcoes).size !== opcoes.length) throw new BadRequestException(`${nome}: há opções repetidas`);
+      }
     }
 
     if (dados.perguntaRamificacao) {

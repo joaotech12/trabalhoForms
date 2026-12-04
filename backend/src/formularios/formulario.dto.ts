@@ -262,9 +262,9 @@ export class TemaDto {
 
 // Dados que o cliente envia para criar ou alterar uma pesquisa
 export class FormularioDto {
+  // Pode ser vazio no rascunho; formulário aberto precisa de título (conferido no service)
   @ApiProperty({ example: 'Pesquisa de satisfação' })
   @IsString()
-  @IsNotEmpty({ message: 'Informe o título da pesquisa' })
   @MaxLength(200)
   titulo: string;
 

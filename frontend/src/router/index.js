@@ -3,13 +3,19 @@ import { createRouter, createWebHistory } from 'vue-router';
 // Cada tela é carregada só quando é aberta (import dinâmico = arquivo JS separado)
 const routes = [
   { path: '/', name: 'inicio', component: () => import('@/modulos/formularios/InicioView.vue'), meta: { titulo: 'Meus formulários' } },
-  { path: '/formularios/novo', name: 'novo', component: () => import('@/modulos/editor/EditorView.vue'), meta: { titulo: 'Novo formulário' } },
+  // As duas rotas do editor dividem a mesma tela (meta.tela): ao criar o formulário, o endereço muda sem recarregar
+  {
+    path: '/formularios/novo',
+    name: 'novo',
+    component: () => import('@/modulos/editor/EditorView.vue'),
+    meta: { titulo: 'Novo formulário', tela: 'editor' },
+  },
   {
     path: '/formularios/:id/editar',
     name: 'editar',
     component: () => import('@/modulos/editor/EditorView.vue'),
     props: true,
-    meta: { titulo: 'Editor' },
+    meta: { titulo: 'Editor', tela: 'editor' },
   },
   {
     path: '/formularios/:id/dashboard',

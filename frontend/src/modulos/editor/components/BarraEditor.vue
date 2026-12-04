@@ -1,21 +1,16 @@
 <script setup>
 // Barra do topo do editor: voltar, título, situação do salvamento e as ações principais.
-import { computed } from 'vue';
+// Rascunho salva sozinho; formulário publicado ganha o botão "Publicar alterações" quando algo muda.
 import { ArrowLeft, Eye, Send, Share2 } from 'lucide-vue-next';
 import Botao from '@/comum/components/Botao.vue';
 
-const props = defineProps({
+defineProps({
   titulo: { type: String, required: true },
   publicado: { type: Boolean, default: false },
   alterado: { type: Boolean, default: false },
-  salvando: { type: Boolean, default: false },
+  situacao: { type: String, default: '' },
 });
-const emit = defineEmits(['salvar', 'publicar', 'compartilhar', 'previa']);
-
-const situacao = computed(() => {
-  if (props.salvando) return 'Salvando…';
-  return props.alterado ? 'Alterações não salvas' : 'Tudo salvo';
-});
+const emit = defineEmits(['publicar', 'publicar-alteracoes', 'compartilhar', 'previa']);
 </script>
 
 <template>
@@ -26,19 +21,21 @@ const situacao = computed(() => {
 
     <p class="barra__titulo titulo-formulado">{{ titulo || 'Formulário sem título' }}</p>
 
-    <span class="barra__situacao" :class="{ 'barra__situacao--pendente': alterado }" role="status">{{ situacao }}</span>
+    <span class="barra__situacao" :class="{ 'barra__situacao--pendente': publicado && alterado }" role="status">{{ situacao }}</span>
 
     <div class="barra__acoes">
       <Botao variante="fantasma" @click="emit('previa')">
         <Eye :size="16" aria-hidden="true" />
         <span class="barra__texto">Pré-visualizar</span>
       </Botao>
-      <Botao :disabled="salvando || !alterado" title="Ctrl + S" @click="emit('salvar')">Salvar</Botao>
-      <Botao v-if="publicado" variante="principal" @click="emit('compartilhar')">
-        <Share2 :size="16" aria-hidden="true" />
-        Compartilhar
-      </Botao>
-      <Botao v-else variante="principal" :disabled="salvando" @click="emit('publicar')">
+      <template v-if="publicado">
+        <Botao v-if="alterado" title="Ctrl + S" @click="emit('publicar-alteracoes')">Publicar alterações</Botao>
+        <Botao variante="principal" @click="emit('compartilhar')">
+          <Share2 :size="16" aria-hidden="true" />
+          Compartilhar
+        </Botao>
+      </template>
+      <Botao v-else variante="principal" @click="emit('publicar')">
         <Send :size="16" aria-hidden="true" />
         Publicar
       </Botao>

@@ -17,7 +17,8 @@ const publico = computed(() => rota.meta.publico);
 
   <RouterView v-slot="{ Component }">
     <Transition name="pagina" mode="out-in">
-      <component :is="Component" :key="rota.path" />
+      <!-- meta.tela mantém a mesma tela entre rotas (ex.: o editor, ao criar o formulário novo) -->
+      <component :is="Component" :key="rota.meta.tela ?? rota.path" />
     </Transition>
   </RouterView>
 
