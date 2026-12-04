@@ -2,7 +2,7 @@
 // Uma pergunta na página do editor: enunciado, descrição e opções são escritos no próprio lugar.
 // As ferramentas (tipo, obrigatória, mover...) e a lógica aparecem só na pergunta selecionada.
 import { computed, nextTick, ref, watch } from 'vue';
-import { CornerDownRight } from 'lucide-vue-next';
+import { CornerDownRight, GripVertical } from 'lucide-vue-next';
 import TextoLivre from '@/comum/components/TextoLivre.vue';
 import { temOpcoesEditaveis } from '@/services/tipos';
 import { descreverRegra } from '../condicoes';
@@ -38,7 +38,11 @@ watch(
 
 <template>
   <li :id="`pergunta-${pergunta.id}`" class="bloco" :class="{ 'bloco--selecionado': selecionada }" @focusin="emit('selecionar')" @click="emit('selecionar')">
-    <span class="bloco__numero" aria-hidden="true">{{ numero }}</span>
+    <!-- A alça de arrastar ocupa o lugar do número; pelo teclado, usam-se as setas das ferramentas -->
+    <span class="bloco__numero" aria-hidden="true">
+      <span class="bloco__digito">{{ numero }}</span>
+      <span class="bloco__alca" title="Arraste para mudar a ordem"><GripVertical :size="16" /></span>
+    </span>
 
     <div class="bloco__corpo">
       <p v-if="regra" class="bloco__regra">
@@ -108,6 +112,15 @@ watch(
 .bloco--selecionado:hover { border-color: var(--cor-borda); background: var(--cor-fundo); box-shadow: 0 2px 10px rgb(31 27 22 / 0.05); }
 
 .bloco__numero { padding-top: 3px; color: var(--cor-texto-suave); font-size: 0.85rem; font-weight: 600; }
+.bloco__alca { display: none; cursor: grab; touch-action: none; }
+.bloco__alca:hover { color: var(--cor-texto); }
+.bloco:hover .bloco__alca,
+.bloco--selecionado .bloco__alca { display: inline-flex; }
+.bloco:hover .bloco__digito,
+.bloco--selecionado .bloco__digito { display: none; }
+
+/* Lugar onde a pergunta vai cair enquanto é arrastada */
+.bloco--fantasma { border: 1.5px dashed var(--cor-caneta); background: var(--cor-fundo-suave); opacity: 0.6; }
 
 .bloco__corpo { display: flex; flex-direction: column; gap: var(--espaco-3); min-width: 0; }
 

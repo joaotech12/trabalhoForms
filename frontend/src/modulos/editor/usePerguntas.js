@@ -58,5 +58,5 @@ export function usePerguntas(formulario, selecionada) {
     if (removidas) avisar(`${removidas} condição(ões) removida(s): dependiam de perguntas que agora vêm depois.`, 'info', 6000);
   }
 
-  return { adicionar, duplicar, excluir, mover, trocarTipo };
+  return { adicionar, duplicar, excluir, mover, trocarTipo, limparCondicoes };
 }

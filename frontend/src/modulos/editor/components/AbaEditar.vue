@@ -2,6 +2,7 @@
 // Aba "Editar": o formulário como uma página, no estilo do Tally.
 // Título, descrição e perguntas são escritos direto onde aparecem.
 import { computed } from 'vue';
+import { VueDraggable } from 'vue-draggable-plus';
 import TextoLivre from '@/comum/components/TextoLivre.vue';
 import { usePerguntas } from '../usePerguntas';
 import BlocoPergunta from './BlocoPergunta.vue';
@@ -11,7 +12,7 @@ const props = defineProps({ formulario: { type: Object, required: true } });
 const selecionada = defineModel('selecionada', { type: String, default: null });
 
 const perguntas = computed(() => props.formulario.perguntas);
-const { adicionar, duplicar, excluir, mover, trocarTipo } = usePerguntas(() => props.formulario, selecionada);
+const { adicionar, duplicar, excluir, mover, trocarTipo, limparCondicoes } = usePerguntas(() => props.formulario, selecionada);
 </script>
 
 <template>
@@ -30,23 +31,33 @@ const { adicionar, duplicar, excluir, mover, trocarTipo } = usePerguntas(() => p
       />
     </header>
 
-    <TransitionGroup name="bloco" tag="ol" class="folha__perguntas" aria-label="Perguntas">
-      <BlocoPergunta
-        v-for="(p, i) in perguntas"
-        :key="p.id"
-        :pergunta="p"
-        :numero="i + 1"
-        :total="perguntas.length"
-        :anteriores="perguntas.slice(0, i)"
-        :selecionada="selecionada === p.id"
-        @selecionar="selecionada = p.id"
-        @trocar-tipo="trocarTipo(p, $event)"
-        @mover="mover(p.id, $event)"
-        @duplicar="duplicar(p.id)"
-        @excluir="excluir(p.id)"
-        @inserir="adicionar($event, i + 1)"
-      />
-    </TransitionGroup>
+    <!-- Arrastar pela alça (⋮⋮) reordena a lista; ao soltar, as condições inválidas são removidas como nas setas -->
+    <VueDraggable
+      v-model="formulario.perguntas"
+      target=".folha__perguntas"
+      handle=".bloco__alca"
+      ghost-class="bloco--fantasma"
+      :animation="150"
+      @end="limparCondicoes"
+    >
+      <TransitionGroup name="bloco" tag="ol" class="folha__perguntas" aria-label="Perguntas">
+        <BlocoPergunta
+          v-for="(p, i) in perguntas"
+          :key="p.id"
+          :pergunta="p"
+          :numero="i + 1"
+          :total="perguntas.length"
+          :anteriores="perguntas.slice(0, i)"
+          :selecionada="selecionada === p.id"
+          @selecionar="selecionada = p.id"
+          @trocar-tipo="trocarTipo(p, $event)"
+          @mover="mover(p.id, $event)"
+          @duplicar="duplicar(p.id)"
+          @excluir="excluir(p.id)"
+          @inserir="adicionar($event, i + 1)"
+        />
+      </TransitionGroup>
+    </VueDraggable>
 
     <p v-if="!perguntas.length" class="folha__vazia">Nenhuma pergunta ainda. Que tal começar pela primeira?</p>
 
