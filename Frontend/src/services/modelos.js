@@ -141,5 +141,5 @@ export const MODELOS = [
 // Cópia independente do modelo (para não alterar o original ao editar)
 export function copiaDoModelo(chave) {
   const modelo = MODELOS.find((m) => m.chave === chave);
-  return modelo ? JSON.parse(JSON.stringify({ ...modelo.formulario, ativo: true })) : null;
+  return modelo ? JSON.parse(JSON.stringify({ ...modelo.formulario, ativo: false })) : null;
 }

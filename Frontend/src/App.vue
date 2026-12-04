@@ -8,16 +8,11 @@ const publico = computed(() => rota.meta.publico);
 </script>
 
 <template>
-  <header v-if="!publico" class="topo">
-    <RouterLink to="/" class="marca">
-      <span class="marca-icone">≡</span>
-      <span>Central de Pesquisas</span>
+  <header v-if="!publico" class="cabecalho">
+    <!-- A barra "/" é a assinatura da marca: é o atalho para inserir blocos no editor -->
+    <RouterLink to="/" class="cabecalho__marca titulo-formulado">
+      Formulado<span class="cabecalho__barra" aria-hidden="true">/</span>
     </RouterLink>
-    <nav class="menu">
-      <RouterLink to="/" :class="{ ativo: rota.name === 'painel' }">Painel</RouterLink>
-      <RouterLink to="/formularios/novo" :class="{ ativo: rota.name === 'novo' }">+ Nova pesquisa</RouterLink>
-      <RouterLink to="/produtos" :class="{ ativo: rota.name === 'produtos' }">Produtos</RouterLink>
-    </nav>
   </header>
 
   <RouterView v-slot="{ Component }">
@@ -34,3 +29,24 @@ const publico = computed(() => rota.meta.publico);
     </div>
   </TransitionGroup>
 </template>
+
+<style scoped>
+/* Topo do sistema: só a marca, como no Tally (53px de altura: o editor conta com isso) */
+.cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  height: 53px;
+  padding: 0 var(--espaco-6);
+  background: var(--cor-papel);
+  border-bottom: 1px solid var(--cor-borda);
+}
+.cabecalho__marca { font-size: 1.3rem; color: var(--cor-texto); text-decoration: none; }
+.cabecalho__barra { margin-left: 1px; color: var(--cor-caneta); }
+
+@media (max-width: 600px) {
+  .cabecalho { padding: 0 var(--espaco-4); }
+}
+</style>
