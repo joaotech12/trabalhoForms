@@ -7,11 +7,10 @@ export function usePerguntas(formulario, selecionada) {
   const lista = () => formulario().perguntas;
   const posicao = (id) => lista().findIndex((p) => p.id === id);
 
-  // A nova pergunta entra logo depois da selecionada (ou no fim)
-  function adicionar(tipo) {
-    const i = posicao(selecionada.value);
+  // "onde" é a posição na lista; sem ela, a pergunta vai para o fim
+  function adicionar(tipo, onde = lista().length) {
     const nova = novaPergunta(tipo);
-    lista().splice(i >= 0 ? i + 1 : lista().length, 0, nova);
+    lista().splice(onde, 0, nova);
     selecionada.value = nova.id;
   }
 

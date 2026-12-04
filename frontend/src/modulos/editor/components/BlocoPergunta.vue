@@ -8,6 +8,7 @@ import { temOpcoesEditaveis } from '@/services/tipos';
 import { descreverRegra } from '../condicoes';
 import AmostraResposta from './AmostraResposta.vue';
 import FerramentasPergunta from './FerramentasPergunta.vue';
+import MenuAdicionar from './MenuAdicionar.vue';
 import OpcoesPergunta from './OpcoesPergunta.vue';
 import RegrasPergunta from './RegrasPergunta.vue';
 
@@ -18,7 +19,7 @@ const props = defineProps({
   anteriores: { type: Array, default: () => [] },
   selecionada: { type: Boolean, default: false },
 });
-const emit = defineEmits(['selecionar', 'trocar-tipo', 'mover', 'duplicar', 'excluir']);
+const emit = defineEmits(['selecionar', 'trocar-tipo', 'mover', 'duplicar', 'excluir', 'inserir']);
 
 const enunciado = ref(null);
 const regra = computed(() => descreverRegra(props.pergunta, props.anteriores));
@@ -83,11 +84,17 @@ watch(
         />
       </template>
     </div>
+
+    <!-- O .stop impede que o clique no menu selecione esta pergunta depois de a nova ser criada -->
+    <div v-if="numero < total" class="bloco__inserir" @click.stop @focusin.stop>
+      <MenuAdicionar compacto @escolher="emit('inserir', $event)" />
+    </div>
   </li>
 </template>
 
 <style scoped>
 .bloco {
+  position: relative;
   display: grid;
   grid-template-columns: 28px 1fr;
   gap: var(--espaco-2);
@@ -118,7 +125,23 @@ watch(
 .bloco__obrigatoria { color: var(--cor-caneta); font-weight: 700; }
 .bloco__descricao { margin-top: calc(var(--espaco-2) * -1); color: var(--cor-texto-suave); font-size: 0.92rem; line-height: 1.5; }
 
+/* O "+" fica na divisa com a próxima pergunta, alinhado ao número.
+   Aparece no hover, na pergunta selecionada (único jeito no celular) e enquanto o menu está aberto. */
+.bloco__inserir {
+  position: absolute;
+  z-index: 2;
+  bottom: -16px;
+  left: calc(var(--espaco-4) + 2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.bloco:hover .bloco__inserir,
+.bloco--selecionado .bloco__inserir,
+.bloco__inserir:focus-within { opacity: 1; pointer-events: auto; }
+
 @media (max-width: 600px) {
   .bloco { grid-template-columns: 1fr; padding: var(--espaco-3); }
+  .bloco__inserir { left: var(--espaco-3); }
 }
 </style>

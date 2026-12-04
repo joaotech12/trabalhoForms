@@ -44,6 +44,7 @@ const { adicionar, duplicar, excluir, mover, trocarTipo } = usePerguntas(() => p
         @mover="mover(p.id, $event)"
         @duplicar="duplicar(p.id)"
         @excluir="excluir(p.id)"
+        @inserir="adicionar($event, i + 1)"
       />
     </TransitionGroup>
 
