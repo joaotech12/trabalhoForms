@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 
 // Cada tela é carregada só quando é aberta (import dinâmico = arquivo JS separado)
 const routes = [
-  { path: '/', name: 'painel', component: () => import('@/views/PainelView.vue'), meta: { titulo: 'Painel' } },
+  { path: '/', name: 'inicio', component: () => import('@/modulos/formularios/InicioView.vue'), meta: { titulo: 'Meus formulários' } },
   { path: '/formularios/novo', name: 'novo', component: () => import('@/views/EditorView.vue'), meta: { titulo: 'Nova pesquisa' } },
   {
     path: '/formularios/:id/editar',
@@ -31,7 +31,7 @@ const router = createRouter({
 });
 
 router.afterEach((rota) => {
-  if (rota.meta.titulo) document.title = `${rota.meta.titulo} · Central de Pesquisas`;
+  if (rota.meta.titulo) document.title = `${rota.meta.titulo} · Formulado`;
 });
 
 export default router;
