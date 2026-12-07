@@ -2,13 +2,12 @@
 // Editor de formulário: barra do topo, abas (Editar · Aparência · Respostas · Config) e janelas.
 // A lógica de carregar, salvar e publicar fica em useEditor.js.
 import { nextTick, ref, watch } from 'vue';
-import PersonalizacaoTema from '@/components/PersonalizacaoTema.vue';
+import AbaAparencia from '@/modulos/aparencia/AbaAparencia.vue';
 import AbaConfig from './components/AbaConfig.vue';
 import AbaEditar from './components/AbaEditar.vue';
 import BarraEditor from './components/BarraEditor.vue';
 import JanelaPrevia from './components/JanelaPrevia.vue';
 import JanelaPublicar from './components/JanelaPublicar.vue';
-import PreviaFormulario from './components/PreviaFormulario.vue';
 import { useEditor } from './useEditor';
 
 const props = defineProps({ id: { type: String, default: '' } });
@@ -87,10 +86,7 @@ async function aoPublicar() {
     <main class="editor__conteudo" :class="{ 'editor__conteudo--largo': aba === 'aparencia' }">
       <AbaEditar v-if="aba === 'editar'" v-model:selecionada="selecionada" :formulario="formulario" />
 
-      <div v-else-if="aba === 'aparencia'" class="aparencia">
-        <PersonalizacaoTema :tema="formulario.tema" />
-        <PreviaFormulario class="aparencia__previa" :formulario="formulario" altura="calc(100vh - 230px)" />
-      </div>
+      <AbaAparencia v-else-if="aba === 'aparencia'" :formulario="formulario" />
 
       <AbaConfig v-else :formulario="formulario" :id="id" :link-final-invalido="linkFinalInvalido" />
     </main>
@@ -132,17 +128,9 @@ async function aoPublicar() {
 .editor__conteudo { max-width: 760px; margin: 0 auto; padding: var(--espaco-8) var(--espaco-4) var(--espaco-12); }
 .editor__conteudo--largo { max-width: 1400px; }
 
-/* Aparência: painel de personalização à esquerda e prévia ao vivo à direita */
-.aparencia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 1fr); gap: var(--espaco-6); align-items: start; }
-.aparencia__previa { position: sticky; top: 150px; }
-
 .editor__aviso { padding: var(--espaco-12); color: var(--cor-texto-suave); text-align: center; }
 .editor__erro { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-3); padding: var(--espaco-12) var(--espaco-4); text-align: center; }
 
-@media (max-width: 1000px) {
-  .aparencia { grid-template-columns: 1fr; }
-  .aparencia__previa { position: static; }
-}
 @media (max-width: 700px) {
   .editor__abas { padding: 0 var(--espaco-4); }
 }

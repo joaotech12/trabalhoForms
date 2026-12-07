@@ -1,70 +1,7 @@
-// Identidade visual: fontes do Google Fonts, temas prontos, paletas e variáveis CSS do tema
+// Identidade visual de cada formulário: fontes do Google Fonts, cores e variáveis CSS do tema
 
-export const FONTES = [
-  { nome: 'Inter', grupo: 'Sem serifa' },
-  { nome: 'Poppins', grupo: 'Sem serifa' },
-  { nome: 'Roboto', grupo: 'Sem serifa' },
-  { nome: 'Montserrat', grupo: 'Sem serifa' },
-  { nome: 'Nunito', grupo: 'Sem serifa' },
-  { nome: 'DM Sans', grupo: 'Sem serifa' },
-  { nome: 'Outfit', grupo: 'Sem serifa' },
-  { nome: 'Space Grotesk', grupo: 'Sem serifa' },
-  { nome: 'Lora', grupo: 'Com serifa' },
-  { nome: 'Merriweather', grupo: 'Com serifa' },
-  { nome: 'Playfair Display', grupo: 'Com serifa' },
-  { nome: 'Caveat', grupo: 'Manuscrita' },
-];
-
-// Temas completos: mudam cores, fontes, fundo e estilo dos campos de uma vez só.
-// Logo, capa, textos e links da pesquisa são mantidos.
-export const TEMAS_PRONTOS = [
-  {
-    nome: 'Padrão',
-    tema: { corPrimaria: '#6d28d9', corFundo: '#f5f3ff', corTexto: '#1f2937', corCampo: '#ffffff', fonte: 'Inter', fonteTitulo: '', cantos: 12, fundoTipo: 'cor', estiloCampo: 'caixa', estiloBotao: 'cheio' },
-  },
-  {
-    nome: 'Minimalista',
-    tema: { corPrimaria: '#111827', corFundo: '#ffffff', corTexto: '#111827', corCampo: '#ffffff', fonte: 'DM Sans', fonteTitulo: '', cantos: 4, fundoTipo: 'cor', estiloCampo: 'linha', estiloBotao: 'cheio' },
-  },
-  {
-    nome: 'Noite',
-    tema: { corPrimaria: '#a78bfa', corFundo: '#0f172a', corFundo2: '#312e81', corTexto: '#f8fafc', corCampo: '#1e293b', fonte: 'Outfit', fonteTitulo: '', cantos: 14, fundoTipo: 'gradiente', estiloCampo: 'caixa', estiloBotao: 'cheio' },
-  },
-  {
-    nome: 'Oceano',
-    tema: { corPrimaria: '#0369a1', corFundo: '#e0f2fe', corFundo2: '#f0fdfa', corTexto: '#0c4a6e', corCampo: '#ffffff', fonte: 'Poppins', fonteTitulo: '', cantos: 16, fundoTipo: 'gradiente', estiloCampo: 'caixa', estiloBotao: 'cheio' },
-  },
-  {
-    nome: 'Pastel',
-    tema: { corPrimaria: '#db2777', corFundo: '#fdf2f8', corFundo2: '#ede9fe', corTexto: '#500724', corCampo: '#ffffff', fonte: 'Nunito', fonteTitulo: '', cantos: 24, fundoTipo: 'gradiente', estiloCampo: 'caixa', estiloBotao: 'cheio' },
-  },
-  {
-    nome: 'Editorial',
-    tema: { corPrimaria: '#b45309', corFundo: '#faf7f2', corTexto: '#292524', corCampo: '#faf7f2', fonte: 'Lora', fonteTitulo: 'Playfair Display', cantos: 2, fundoTipo: 'cor', estiloCampo: 'linha', estiloBotao: 'contorno' },
-  },
-  {
-    nome: 'Neon',
-    tema: { corPrimaria: '#22d3ee', corFundo: '#09090b', corTexto: '#fafafa', corCampo: '#18181b', fonte: 'Space Grotesk', fonteTitulo: '', cantos: 8, fundoTipo: 'cor', estiloCampo: 'caixa', estiloBotao: 'contorno' },
-  },
-  {
-    nome: 'Natureza',
-    tema: { corPrimaria: '#15803d', corFundo: '#f7fee7', corFundo2: '#dcfce7', corTexto: '#1a2e05', corCampo: '#ffffff', fonte: 'Merriweather', fonteTitulo: '', cantos: 10, fundoTipo: 'gradiente', estiloCampo: 'caixa', estiloBotao: 'cheio' },
-  },
-];
-
-// Só as cores (para quem quer trocar a paleta sem mudar fonte e estilo)
-export const PALETAS = [
-  { nome: 'Violeta', corPrimaria: '#6d28d9', corFundo: '#f5f3ff', corTexto: '#1f2937' },
-  { nome: 'Oceano', corPrimaria: '#0369a1', corFundo: '#f0f9ff', corTexto: '#0c4a6e' },
-  { nome: 'Menta', corPrimaria: '#0f766e', corFundo: '#f0fdfa', corTexto: '#134e4a' },
-  { nome: 'Pôr do sol', corPrimaria: '#ea580c', corFundo: '#fff7ed', corTexto: '#431407' },
-  { nome: 'Rosa', corPrimaria: '#db2777', corFundo: '#fdf2f8', corTexto: '#500724' },
-  { nome: 'Noite', corPrimaria: '#a78bfa', corFundo: '#111827', corTexto: '#f9fafb' },
-  { nome: 'Grafite', corPrimaria: '#111827', corFundo: '#ffffff', corTexto: '#111827' },
-  { nome: 'Floresta', corPrimaria: '#15803d', corFundo: '#f7fee7', corTexto: '#1a2e05' },
-];
-
-const carregadas = new Set(['Inter']);
+// Estas já vêm no index.html
+const carregadas = new Set(['Inter', 'DM Sans', 'Fraunces']);
 
 // Coloca o <link> do Google Fonts na página só quando a fonte é usada
 export function carregarFonte(nome) {
@@ -92,6 +29,16 @@ export function corEscura(hex) {
   return luz < 150;
 }
 
+// A partir da cor principal, calcula fundo, texto e campos que combinam com ela.
+// "escuro" mantém o formulário no modo noite (fundo escuro, texto claro).
+export function tonsDaCor(primaria, escuro = false) {
+  if (escuro) {
+    const fundo = misturar(primaria, -0.88);
+    return { corPrimaria: primaria, corFundo: fundo, corFundo2: misturar(primaria, -0.7), corTexto: '#f6f3ec', corCampo: misturar(fundo, 0.08) };
+  }
+  return { corPrimaria: primaria, corFundo: misturar(primaria, 0.95), corFundo2: misturar(primaria, 0.82), corTexto: misturar(primaria, -0.82), corCampo: '#ffffff' };
+}
+
 // Aceita só imagem enviada (data:image) ou endereço http(s), sem aspas/parênteses (protege o CSS)
 export function imagemSegura(endereco) {
   if (!endereco) return '';
@@ -117,9 +64,9 @@ const CAPAS = { baixa: '140px', media: '220px', alta: '320px' };
 // Variáveis CSS usadas pelo formulário público e pela prévia do editor
 export function variaveisDoTema(tema) {
   const t = tema ?? {};
-  const primaria = t.corPrimaria || '#6d28d9';
+  const primaria = t.corPrimaria || '#d9472b';
   const fundo = t.corFundo || '#ffffff';
-  const texto = t.corTexto || '#1f2937';
+  const texto = t.corTexto || '#1f1b16';
   const fundoEscuro = corEscura(fundo);
   const campo = t.corCampo || (fundoEscuro ? misturar(fundo, 0.08) : '#ffffff');
   const linha = t.estiloCampo === 'linha';
@@ -137,8 +84,8 @@ export function variaveisDoTema(tema) {
     '--f-texto': texto,
     '--f-suave': primaria + '1f',
     '--f-borda': fundoEscuro ? '#ffffff26' : '#0000001a',
-    '--f-fonte': `'${t.fonte || 'Inter'}', system-ui, sans-serif`,
-    '--f-fonte-titulo': `'${t.fonteTitulo || t.fonte || 'Inter'}', system-ui, sans-serif`,
+    '--f-fonte': `'${t.fonte || 'DM Sans'}', system-ui, sans-serif`,
+    '--f-fonte-titulo': `'${t.fonteTitulo || t.fonte || 'DM Sans'}', system-ui, sans-serif`,
     '--f-cantos': `${t.cantos ?? 12}px`,
     '--f-escala': ESCALAS[t.tamanhoFonte] ?? 1,
     '--f-largura': LARGURAS[t.largura] ?? LARGURAS.normal,

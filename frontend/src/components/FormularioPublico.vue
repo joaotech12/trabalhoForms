@@ -1,4 +1,4 @@
-<script setup>
+ <script setup>
 // O formulário como o cliente vê. Usado no link público (/f/:id) e na prévia ao vivo do editor.
 // Dois modos: "classico" (todas as perguntas, com rolagem) e "conversacional" (uma por vez).
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, watchEffect } from 'vue';
