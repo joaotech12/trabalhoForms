@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Post, Put } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -13,6 +14,7 @@ import { Pasta } from './pasta.entity';
 import { PastasService } from './pastas.service';
 
 @ApiTags('Pastas')
+@ApiBearerAuth() // exige login (guard global em usuarios/acesso.ts)
 @Controller('api/pastas')
 export class PastasController {
   constructor(private readonly servico: PastasService) {}

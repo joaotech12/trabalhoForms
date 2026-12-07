@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -13,6 +14,7 @@ import { TemaSalvo } from './tema.entity';
 import { TemasService } from './temas.service';
 
 @ApiTags('Temas')
+@ApiBearerAuth() // exige login (guard global em usuarios/acesso.ts)
 @Controller('api/temas')
 export class TemasController {
   constructor(private readonly servico: TemasService) {}

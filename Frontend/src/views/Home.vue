@@ -1,16 +1,12 @@
 <script setup lang="ts">
 
-import Default from '../layout/Default.vue';
-
-
-
-
-
-
-
 import { ref } from 'vue'
 
 import { useRouter } from 'vue-router'
+
+import { cadastrarConta } from '@/services/api'
+
+import { guardarSessao } from '@/services/sessao'
 
 const router = useRouter()
 
@@ -24,7 +20,15 @@ async function cadastrar() {
   carregando.value = true
   mensagem.value = ''
 
-
+  try {
+    // Cria a conta e já entra. A primeira conta do sistema vira admin; as outras, usuário.
+    guardarSessao(await cadastrarConta(nome.value, email.value, senha.value))
+    router.replace('/')
+  } catch (e) {
+    mensagem.value = (e as Error).message // ex.: "Já existe um usuário com este e-mail"
+  } finally {
+    carregando.value = false
+  }
 }
 </script>
 

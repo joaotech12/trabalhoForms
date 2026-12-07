@@ -2,6 +2,8 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Pasta } from '../pastas/pasta.entity';
+import { podeAcessar } from '../usuarios/acesso';
+import { Usuario } from '../usuarios/usuario.entity';
 import { FormularioDto, LoteDto } from './formulario.dto';
 import { Formulario } from './formulario.entity';
 import { opcoesDaPergunta } from './regras';
@@ -18,9 +20,12 @@ export class FormulariosService {
     @InjectRepository(Sessao) private readonly sessoes: Repository<Sessao>,
   ) {}
 
-  // Lista todas as pesquisas já com o total de respostas e a data da última
-  async listar() {
-    const lista = await this.formularios.find({ order: { atualizadoEm: 'DESC' } });
+  // Lista as pesquisas (admin: todas; usuário: só as dele) com o total de respostas e a data da última
+  async listar(usuario: Usuario) {
+    const lista = await this.formularios.find({
+      where: usuario.perfil === 'admin' ? {} : { usuarioId: usuario.id },
+      order: { atualizadoEm: 'DESC' },
+    });
     const totais: { formularioId: number; total: string; ultima: Date | null }[] = await this.respostas
       .createQueryBuilder('r')
       .select('r.formularioId', 'formularioId')
@@ -35,18 +40,27 @@ export class FormulariosService {
     });
   }
 
+  // Sem conferir o dono: usado pelo link público (quem responde não tem login)
   async buscar(id: number) {
     const formulario = await this.formularios.findOneBy({ id });
     if (!formulario) throw new NotFoundException('Pesquisa não encontrada');
     return formulario;
   }
 
-  async criar(dados: FormularioDto) {
+  // Para as telas internas: a pesquisa de outro usuário responde "não encontrada" (nem revela que existe)
+  async buscarDoUsuario(id: number, usuario: Usuario) {
+    const formulario = await this.buscar(id);
+    if (!podeAcessar(usuario, formulario.usuarioId)) throw new NotFoundException('Pesquisa não encontrada');
+    return formulario;
+  }
+
+  async criar(dados: FormularioDto, usuario: Usuario) {
     this.validarEstrutura(dados);
     await this.conferirPasta(dados.pastaId);
     const agora = new Date();
     const novo = this.formularios.create({
       ...this.normalizar(dados),
+      usuarioId: usuario.id,
       pastaId: dados.pastaId ?? null,
       etiquetas: this.normalizarEtiquetas(dados.etiquetas ?? []),
       arquivado: false,
@@ -58,8 +72,8 @@ export class FormulariosService {
     return this.formularios.save(novo);
   }
 
-  async alterar(id: number, dados: FormularioDto) {
-    const atual = await this.buscar(id);
+  async alterar(id: number, dados: FormularioDto, usuario: Usuario) {
+    const atual = await this.buscarDoUsuario(id, usuario);
     this.validarEstrutura(dados);
     await this.conferirPasta(dados.pastaId);
     // Pasta e etiquetas só mudam se vierem no corpo (o editor pode não enviar)
@@ -69,12 +83,14 @@ export class FormulariosService {
     return this.formularios.save({ ...atual, ...this.normalizar(dados), ...organizacao, atualizadoEm: new Date() });
   }
 
-  async duplicar(id: number) {
-    const original = await this.buscar(id);
+  async duplicar(id: number, usuario: Usuario) {
+    const original = await this.buscarDoUsuario(id, usuario);
     const agora = new Date();
     const { id: _id, ...resto } = original;
     const copia = this.formularios.create({
       ...resto,
+      usuarioId: usuario.id, // a cópia é de quem duplicou
+
       titulo: `${original.titulo} (cópia)`.slice(0, 200),
       segmentos: [],
       arquivado: false,
@@ -87,8 +103,11 @@ export class FormulariosService {
   }
 
   // Ações em lote do Painel: mover, etiquetar, arquivar, favoritar, encerrar, excluir...
-  async lote(dados: LoteDto) {
-    const lista = await this.formularios.findBy({ id: In([...new Set(dados.ids)]) });
+  async lote(dados: LoteDto, usuario: Usuario) {
+    // Pesquisas de outros usuários são ignoradas, como se não existissem
+    const lista = (await this.formularios.findBy({ id: In([...new Set(dados.ids)]) })).filter((f) =>
+      podeAcessar(usuario, f.usuarioId),
+    );
     if (!lista.length) throw new NotFoundException('Nenhuma das pesquisas foi encontrada');
     const ids = In(lista.map((f) => f.id));
 
@@ -142,8 +161,8 @@ export class FormulariosService {
     if (!(await this.pastas.existsBy({ id: pastaId }))) throw new BadRequestException('Pasta não encontrada');
   }
 
-  async excluir(id: number) {
-    await this.buscar(id);
+  async excluir(id: number, usuario: Usuario) {
+    await this.buscarDoUsuario(id, usuario);
     // Respostas e sessões do funil vão junto (também há ON DELETE CASCADE no banco)
     await this.respostas.delete({ formularioId: id });
     await this.sessoes.delete({ formularioId: id });
@@ -151,8 +170,8 @@ export class FormulariosService {
   }
 
   // Segmentos salvos no dashboard (substitui a lista inteira)
-  async salvarSegmentos(id: number, segmentos: SegmentoDto[]) {
-    const formulario = await this.buscar(id);
+  async salvarSegmentos(id: number, segmentos: SegmentoDto[], usuario: Usuario) {
+    const formulario = await this.buscarDoUsuario(id, usuario);
     const validas = new Set(formulario.perguntas.map((p) => p.id));
     for (const s of segmentos) {
       if (s.filtros.some((f) => !validas.has(f.perguntaId))) {

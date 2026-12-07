@@ -1,40 +1,99 @@
 ### Testes das rotas da API (extensão REST Client do VS Code: clique em "Send Request")
 @api = http://localhost:8080
+# Quase todas as rotas pedem login: rode o "Login" abaixo e cole o token aqui
+@token = COLE_O_TOKEN_AQUI
+
+########## LOGIN E PERFIS ##########
+
+### Cria conta (a PRIMEIRA conta do sistema vira admin; as outras, usuário)
+POST {{api}}/api/auth/cadastro
+Content-Type: application/json
+
+{ "nome": "Admin", "email": "admin@empresa.com", "senha": "senha123" }
+
+### Login: devolve { token, usuario }
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@empresa.com", "senha": "senha123" }
+
+### Quem sou eu
+GET {{api}}/api/auth/eu
+Authorization: Bearer {{token}}
+
+### Sem token (deve dar 401)
+GET {{api}}/api/formularios
+
+### Lista os usuários (só admin; usuário normal recebe 403)
+GET {{api}}/api/usuarios
+Authorization: Bearer {{token}}
+
+### Admin cadastra um usuário normal
+POST {{api}}/api/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Maria", "email": "maria@empresa.com", "senha": "senha123", "perfil": "usuario" }
+
+### Admin muda o perfil (ou o nome, ou a senha: só o que vier)
+PUT {{api}}/api/usuarios/2
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "perfil": "admin" }
+
+### Admin exclui um usuário (as pesquisas dele ficam sem dono, visíveis só para o admin)
+DELETE {{api}}/api/usuarios/2
+Authorization: Bearer {{token}}
+
+# A partir daqui, as rotas internas precisam da linha "Authorization: Bearer {{token}}".
+# As do link público (GET pesquisa, enviar resposta, visualizações, progresso) funcionam sem ela.
 
 ########## PRODUTOS ##########
 
 ### Lista todos
 GET {{api}}/api/produtos
+Authorization: Bearer {{token}}
 
 ### Busca um
 GET {{api}}/api/produtos/1
+Authorization: Bearer {{token}}
 
 ### Cadastra
 POST {{api}}/api/produtos
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "nome": "Mouse sem fio", "preco": 89.9, "estoque": 30 }
 
 ### Altera
 PUT {{api}}/api/produtos/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "nome": "Teclado mecânico", "preco": 249.9, "estoque": 8 }
 
 ### Exclui
 DELETE {{api}}/api/produtos/1
+Authorization: Bearer {{token}}
 
 ########## PESQUISAS ##########
 
 ### Lista as pesquisas (com total de respostas)
 GET {{api}}/api/formularios
+Authorization: Bearer {{token}}
 
 ### Busca uma pesquisa
 GET {{api}}/api/formularios/1
 
+### Busca para o editor/dashboard (confere o dono: pesquisa de outro usuário dá 404)
+GET {{api}}/api/formularios/1/detalhes
+Authorization: Bearer {{token}}
+
 ### Cria uma pesquisa com ramificação
 # "melhorar" só aparece se a nota for menor que 7
 POST {{api}}/api/formularios
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -54,6 +113,7 @@ Content-Type: application/json
 
 ### Altera uma pesquisa (envia a pesquisa inteira)
 PUT {{api}}/api/formularios/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -68,17 +128,20 @@ Content-Type: application/json
 
 ### Duplica uma pesquisa
 POST {{api}}/api/formularios/1/duplicar
+Authorization: Bearer {{token}}
 
 ### Conta uma visualização
 POST {{api}}/api/formularios/1/visualizacoes
 
 ### Exclui a pesquisa e as respostas dela
 DELETE {{api}}/api/formularios/2
+Authorization: Bearer {{token}}
 
 ########## RESPOSTAS ##########
 
 ### Lista as respostas
 GET {{api}}/api/formularios/1/respostas
+Authorization: Bearer {{token}}
 
 ### Envia uma resposta (nota 4 => "melhorar" aparece e é aceita)
 POST {{api}}/api/formularios/1/respostas
@@ -94,9 +157,11 @@ Content-Type: application/json
 
 ### Baixa o Excel (o REST Client mostra o arquivo; no navegador, use o botão do dashboard)
 GET {{api}}/api/formularios/1/exportar
+Authorization: Bearer {{token}}
 
 ### Exclui uma resposta
 DELETE {{api}}/api/respostas/1
+Authorization: Bearer {{token}}
 
 ########## FUNIL E SEGMENTOS (dashboard) ##########
 
@@ -108,6 +173,7 @@ Content-Type: application/json
 
 ### Lista as visitas (base do funil de abandono)
 GET {{api}}/api/formularios/1/sessoes
+Authorization: Bearer {{token}}
 
 ### Envia a resposta e conclui a visita no funil
 POST {{api}}/api/formularios/1/respostas
@@ -117,6 +183,7 @@ Content-Type: application/json
 
 ### Salva os segmentos do dashboard (substitui a lista inteira)
 PUT {{api}}/api/formularios/1/segmentos
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -130,44 +197,52 @@ Content-Type: application/json
 
 ### Lista as pastas (com total de pesquisas)
 GET {{api}}/api/pastas
+Authorization: Bearer {{token}}
 
 ### Cria uma pasta
 POST {{api}}/api/pastas
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "nome": "Clientes", "cor": "#2563eb" }
 
 ### Renomeia / muda a cor
 PUT {{api}}/api/pastas/1
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "nome": "Clientes 2026", "cor": "#059669" }
 
 ### Exclui a pasta (as pesquisas dela ficam "sem pasta")
 DELETE {{api}}/api/pastas/1
+Authorization: Bearer {{token}}
 
 ########## AÇÕES EM LOTE ##########
 
 ### Move as pesquisas 1 e 2 para a pasta 1 (pastaId null = tirar da pasta)
 POST {{api}}/api/formularios/lote
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "ids": [1, 2], "acao": "mover", "pastaId": 1 }
 
 ### Coloca uma etiqueta (vira minúscula: "Clientes" = "clientes")
 POST {{api}}/api/formularios/lote
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "ids": [1, 2], "acao": "etiquetar", "etiqueta": "Clientes" }
 
 ### Arquiva (outras ações: desarquivar, favoritar, desfavoritar, encerrar, reabrir, desetiquetar, excluir)
 POST {{api}}/api/formularios/lote
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "ids": [1], "acao": "arquivar" }
 
 ### Ação inválida (deve dar 400)
 POST {{api}}/api/formularios/lote
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "ids": [], "acao": "apagar_tudo" }
@@ -176,9 +251,11 @@ Content-Type: application/json
 
 ### Lista os temas salvos
 GET {{api}}/api/temas
+Authorization: Bearer {{token}}
 
 ### Salva um tema com personalização avançada
 POST {{api}}/api/temas
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -194,9 +271,11 @@ Content-Type: application/json
 
 ### Tema inválido (link com javascript: deve dar 400)
 POST {{api}}/api/temas
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "nome": "Teste", "tema": { "corPrimaria": "#000000", "corFundo": "#ffffff", "corTexto": "#000000", "fonte": "Inter", "cantos": 8, "linkFinal": "javascript:alert(1)" } }
 
 ### Exclui um tema
 DELETE {{api}}/api/temas/1
+Authorization: Bearer {{token}}

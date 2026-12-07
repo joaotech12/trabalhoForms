@@ -7,7 +7,7 @@ import EditorPergunta from '@/components/EditorPergunta.vue';
 import FormularioPublico from '@/components/FormularioPublico.vue';
 import PersonalizacaoTema from '@/components/PersonalizacaoTema.vue';
 import EditorEtiquetas from '@/components/EditorEtiquetas.vue';
-import { alterarFormulario, buscarFormulario, criarFormulario, linkPublico, listarPastas } from '@/services/api';
+import { alterarFormulario, buscarMinhaPesquisa, criarFormulario, linkPublico, listarPastas } from '@/services/api';
 import { avisar, avisarErro } from '@/services/avisos';
 import { copiaDoModelo } from '@/services/modelos';
 import { opcoesDaPergunta } from '@/services/regras';
@@ -48,7 +48,7 @@ async function carregar() {
   carregando.value = true;
   try {
     if (props.id) {
-      formulario.value = await buscarFormulario(props.id);
+      formulario.value = await buscarMinhaPesquisa(props.id); // confere o dono
     } else {
       formulario.value = copiaDoModelo(rota.query.modelo) ?? novoFormulario();
       // Criada de dentro de uma pasta do Painel (?pasta=3): já nasce nela

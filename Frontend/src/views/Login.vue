@@ -1,14 +1,14 @@
 <script setup lang="ts">
 
-import Default from '../layout/Default.vue';
-
-
-
-
 import { ref } from 'vue'
 
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
+import { entrar } from '@/services/api'
+
+import { guardarSessao } from '@/services/sessao'
+
+const rota = useRoute()
 const router = useRouter()
 
 const email = ref('')
@@ -18,9 +18,15 @@ const mensagem = ref('')
 async function login() {
   mensagem.value = ''
 
-
-
-  router.push('/dashboard')
+  try {
+    // A API confere e-mail e senha e devolve { token, usuario } (o usuário vem com o perfil)
+    guardarSessao(await entrar(email.value, senha.value))
+    // Volta para a tela que a pessoa tentou abrir (só caminhos do próprio site); senão, o painel
+    const voltar = String(rota.query.voltar ?? '')
+    router.replace(voltar.startsWith('/') && !voltar.startsWith('//') ? voltar : '/')
+  } catch (e) {
+    mensagem.value = (e as Error).message
+  }
 }
 </script>
 
@@ -51,8 +57,8 @@ async function login() {
 
 
     
-      <router-link to="/">
-      Voltar
+      <router-link to="/cadastro">
+      Criar conta
 
     </router-link>
   </div>

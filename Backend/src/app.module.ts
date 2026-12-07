@@ -4,9 +4,10 @@ import { FormulariosModule } from './formularios/formularios.module';
 import { ProdutosModule } from './produtos/produtos.module';
 import { PastasModule } from './pastas/pastas.module';
 import { TemasModule } from './temas/temas.module';
+import { UsuariosModule } from './usuarios/usuarios.module';
 
-// Sem os dados do banco a API não tem como funcionar: avisa logo na subida
-const obrigatorias = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'];
+// Sem os dados do banco (e o segredo do login) a API não tem como funcionar: avisa logo na subida
+const obrigatorias = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME', 'JWT_SEGREDO'];
 const faltando = obrigatorias.filter((nome) => !process.env[nome]);
 if (faltando.length > 0) {
   throw new Error(`Faltam variáveis no .env: ${faltando.join(', ')} (veja o .env.example)`);
@@ -32,6 +33,7 @@ if (faltando.length > 0) {
     FormulariosModule,
     TemasModule,
     PastasModule,
+    UsuariosModule,
   ],
 })
 export class AppModule {}

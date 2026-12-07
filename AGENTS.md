@@ -64,6 +64,12 @@ localhost:3000        localhost:8080         (online, fora do Docker)
   `POST /progresso` ao abrir e, 1 s depois de cada mudança, com os ids das perguntas respondidas. A resposta
   final manda o mesmo `sessao`, e a API marca a visita como concluída (`sessoes.service.ts`). Falhas no
   funil são ignoradas de propósito: nunca podem atrapalhar quem está respondendo.
+- **Perfis de acesso** (`backend/src/usuarios/`): `AcessoGuard` em `acesso.ts` é global (APP_GUARD) e exige
+  o token JWT (`Authorization: Bearer`, segredo `JWT_SEGREDO` no `.env`) em toda rota. Rota pública leva `@Publico()`
+  (login, cadastro e as do link público); rota só de admin leva `@SoAdmin()`; `@UsuarioLogado()` entrega quem pediu.
+  Perfis: `admin` vê todas as pesquisas e gerencia usuários; `usuario` só vê as dele (`formularios.usuario_id`).
+  Nas telas internas use `buscarDoUsuario()` (outro dono = 404); `buscar()` sem conferir é só para o link público.
+  A primeira conta cadastrada vira admin. No site, `services/sessao.js` guarda token e usuário e `pedir()` manda o token.
 - **Cálculos do dashboard** ficam todos em `services/estatisticas.js` (funções puras, sem chamadas HTTP):
   `aplicarFiltros`, `naJanela`, `calcularFunil`, `mapaDeCalor`, `evolucaoSemanal`, `variacao`, `gerarInsights`.
 - O painel da aba Aparência é `components/PersonalizacaoTema.vue`; imagens usam `SeletorImagem.vue`,
