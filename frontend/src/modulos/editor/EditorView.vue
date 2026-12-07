@@ -1,0 +1,137 @@
+<script setup>
+// Editor de formulário: barra do topo, abas (Editar · Aparência · Respostas · Config) e janelas.
+// A lógica de carregar, salvar e publicar fica em useEditor.js.
+import { nextTick, ref, watch } from 'vue';
+import AbaAparencia from '@/modulos/aparencia/AbaAparencia.vue';
+import AbaConfig from './components/AbaConfig.vue';
+import AbaEditar from './components/AbaEditar.vue';
+import BarraEditor from './components/BarraEditor.vue';
+import JanelaPrevia from './components/JanelaPrevia.vue';
+import JanelaPublicar from './components/JanelaPublicar.vue';
+import { useEditor } from './useEditor';
+
+const props = defineProps({ id: { type: String, default: '' } });
+
+const ABAS = [
+  { valor: 'editar', rotulo: 'Editar' },
+  { valor: 'aparencia', rotulo: 'Aparência' },
+  { valor: 'config', rotulo: 'Config' },
+];
+const aba = ref('editar');
+const selecionada = ref(null);
+const janelaPublicar = ref(null);
+const janelaPrevia = ref(null);
+
+const { formulario, id, carregando, erroCarga, alterado, publicado, situacao, linkFinalInvalido, publicar, publicarAlteracoes } = useEditor(props, {
+  // Mostra onde está o problema que impediu de publicar
+  async aoProblema({ aba: abaDoProblema, perguntaId }) {
+    aba.value = abaDoProblema;
+    if (!perguntaId) return;
+    selecionada.value = perguntaId;
+    await nextTick();
+    document.getElementById(`pergunta-${perguntaId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  },
+});
+
+// Ao terminar de carregar, começa pela aba Editar com a 1ª pergunta selecionada
+watch(carregando, (aindaCarregando) => {
+  if (aindaCarregando || !formulario.value) return;
+  aba.value = 'editar';
+  selecionada.value = formulario.value.perguntas[0]?.id ?? null;
+});
+
+async function aoPublicar() {
+  if (await publicar()) janelaPublicar.value.abrir();
+}
+</script>
+
+<template>
+  <p v-if="carregando" class="editor__aviso">Abrindo seu formulário…</p>
+
+  <section v-else-if="erroCarga" class="editor__erro" role="alert">
+    <h2 class="titulo-formulado">Algo deu errado</h2>
+    <p>{{ erroCarga }}</p>
+    <RouterLink to="/">Voltar para seus formulários</RouterLink>
+  </section>
+
+  <div v-else class="editor">
+    <div class="editor__topo">
+      <BarraEditor
+        :titulo="formulario.titulo"
+        :publicado="publicado"
+        :alterado="alterado"
+        :situacao="situacao"
+        @publicar-alteracoes="publicarAlteracoes"
+        @publicar="aoPublicar"
+        @compartilhar="janelaPublicar.abrir()"
+        @previa="janelaPrevia.abrir()"
+      />
+
+      <nav class="editor__abas" aria-label="Seções do formulário">
+        <button
+          v-for="a in ABAS"
+          :key="a.valor"
+          type="button"
+          class="editor__aba"
+          :aria-current="aba === a.valor ? 'page' : undefined"
+          @click="aba = a.valor"
+        >
+          {{ a.rotulo }}
+        </button>
+        <!-- Respostas ainda é a tela antiga do dashboard; vira aba de verdade na etapa das respostas -->
+        <RouterLink v-if="id" :to="`/formularios/${id}/dashboard`" class="editor__aba">Respostas</RouterLink>
+      </nav>
+    </div>
+
+    <main class="editor__conteudo" :class="{ 'editor__conteudo--largo': aba === 'aparencia' }">
+      <AbaEditar v-if="aba === 'editar'" v-model:selecionada="selecionada" :formulario="formulario" />
+
+      <AbaAparencia v-else-if="aba === 'aparencia'" :formulario="formulario" />
+
+      <AbaConfig v-else :formulario="formulario" :id="id" :link-final-invalido="linkFinalInvalido" />
+    </main>
+
+    <JanelaPublicar ref="janelaPublicar" :id="id" />
+    <JanelaPrevia ref="janelaPrevia" :formulario="formulario" />
+  </div>
+</template>
+
+<style scoped>
+.editor { min-height: calc(100vh - 53px); background: var(--cor-papel); color: var(--cor-texto); }
+
+/* Barra e abas ficam presas logo abaixo do topo do sistema (53px) */
+.editor__topo {
+  position: sticky;
+  top: 53px;
+  z-index: 15;
+  background: var(--cor-papel);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.editor__abas { display: flex; gap: var(--espaco-1); padding: 0 var(--espaco-6); overflow-x: auto; }
+.editor__aba {
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.editor__aba:hover { color: var(--cor-texto); }
+.editor__aba[aria-current='page'] { color: var(--cor-texto); border-bottom-color: var(--cor-caneta); }
+
+.editor__conteudo { max-width: 760px; margin: 0 auto; padding: var(--espaco-8) var(--espaco-4) var(--espaco-12); }
+.editor__conteudo--largo { max-width: 1400px; }
+
+.editor__aviso { padding: var(--espaco-12); color: var(--cor-texto-suave); text-align: center; }
+.editor__erro { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-3); padding: var(--espaco-12) var(--espaco-4); text-align: center; }
+
+@media (max-width: 700px) {
+  .editor__abas { padding: 0 var(--espaco-4); }
+}
+</style>

@@ -1,0 +1,57 @@
+/* Base visual do Formulado: "papel e tinta" com a voz amigável do Tally.
+   Papel creme, texto cor de tinta e uma única cor de caneta para os detalhes.
+   As telas novas usam só estas variáveis. As antigas ainda usam as do style.css. */
+:root {
+  --cor-papel: #fbf9f4; /* fundo das páginas */
+  --cor-fundo: #ffffff; /* janelas e menus que "flutuam" sobre o papel */
+  --cor-fundo-suave: #f3efe6; /* hover e áreas marcadas */
+  --cor-borda: #e6dfd2;
+  --cor-texto: #1f1b16; /* tinta */
+  --cor-texto-suave: #7a7166;
+  --cor-destaque: #1f1b16; /* botão principal cor de tinta */
+  --cor-sobre-destaque: #fbf9f4;
+  --cor-caneta: #d9472b; /* a "caneta vermelha": só em detalhes (a barra do logo, sublinhados) */
+  --cor-perigo: #c2361b;
+  --cor-aberto: #3f8f4f;
+
+  --fonte-titulo: 'Fraunces', Georgia, serif;
+  --fonte-texto: 'DM Sans', system-ui, sans-serif;
+
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-6: 24px;
+  --espaco-8: 32px;
+  --espaco-12: 48px;
+
+  --canto: 10px;
+  --canto-grande: 14px;
+  --sombra-flutuante: 0 12px 32px rgb(31 27 22 / 0.1), 0 0 0 1px var(--cor-borda);
+
+  font-family: var(--fonte-texto);
+}
+
+/* Títulos com a Fraunces "macia" (eixo SOFT): serifada, mas simpática */
+.titulo-formulado {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-variation-settings: 'SOFT' 100;
+  letter-spacing: -0.01em;
+}
+
+/* Texto só para leitores de tela: some da tela, mas continua sendo lido */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Marca-texto da caneta sob uma palavra */
+.marca-texto {
+  background: linear-gradient(transparent 62%, rgb(217 71 43 / 0.22) 62%);
+  padding: 0 2px;
+}
