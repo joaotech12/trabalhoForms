@@ -19,7 +19,7 @@ const carregando = ref(false)
 async function cadastrar() {
   carregando.value = true
   mensagem.value = ''
-
+  console.log("aki")
   try {
     // Cria a conta e já entra. A primeira conta do sistema vira admin; as outras, usuário.
     guardarSessao(await cadastrarConta(nome.value, email.value, senha.value))
@@ -66,7 +66,7 @@ async function cadastrar() {
           <div v-if="!isLogin" class="form-group">
             <label>Nome Completo</label>
             <input
-              v-model="name"
+              v-model="nome"
               type="text"
               placeholder="Your name"
               required
@@ -88,7 +88,7 @@ async function cadastrar() {
 
             <div class="password-wrapper">
               <input
-                v-model="password"
+                v-model="senha"
                 :type="showPassword ? 'text' : 'password'"
                 placeholder="Enter your password"
                 required

@@ -56,7 +56,7 @@ export const fazercadastro = (dados)=>pedir("/api/auth/cadastro",{ metodo: 'POST
 // ---------- Login ----------
 // As duas devolvem { token, usuario }: guarde com guardarSessao() (services/sessao.js)
 export const entrar = (email, senha) => pedir('/api/auth/login', { metodo: 'POST', corpo: { email, senha } });
-export const cadastrarConta = (nome, email, senha) => pedir('/api/auth/cadastro', { metodo: 'POST', corpo: { nome, email, senha } });
+export const cadastrarConta = (nome, email, senha) => pedir('/api/api/auth/cadastro', { metodo: 'POST', corpo: { nome, email, senha } });
 export const buscarUsuarioLogado = () => pedir('/api/auth/eu');
 
 // ---------- Usuários (só admin) ----------
