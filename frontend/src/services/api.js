@@ -1,6 +1,21 @@
 // TODAS as chamadas HTTP do site ficam aqui.
 // VITE_API_URL é gravado no build (compose.yaml); quem chama a API é o navegador.
+import { encerrarSessao, sessao } from './sessao';
+
 const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+
+// Cabeçalho com o token de quem está logado (a API confere em todas as rotas que não são públicas)
+function cabecalhoDoLogin() {
+  return sessao.token ? { Authorization: `Bearer ${sessao.token}` } : {};
+}
+
+// Token vencido ou usuário excluído: sai e volta para a tela de login
+function conferirLogin(resposta) {
+  if (resposta.status === 401 && sessao.token) {
+    encerrarSessao();
+    window.location.assign('/login?voltar=' + encodeURIComponent(window.location.pathname));
+  }
+}
 
 // Função base: lança erro com a mensagem da API se a resposta não for ok; 204 => null
 export async function pedir(caminho, { metodo = 'GET', corpo } = {}) {
@@ -8,7 +23,7 @@ export async function pedir(caminho, { metodo = 'GET', corpo } = {}) {
   try {
     resposta = await fetch(URL_API + caminho, {
       method: metodo,
-      headers: corpo !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      headers: { ...cabecalhoDoLogin(), ...(corpo !== undefined ? { 'Content-Type': 'application/json' } : {}) },
       body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
     });
   } catch {
@@ -16,6 +31,7 @@ export async function pedir(caminho, { metodo = 'GET', corpo } = {}) {
   }
 
   if (!resposta.ok) {
+    conferirLogin(resposta);
     let mensagem = `Erro ${resposta.status}`;
     try {
       const erro = await resposta.json();
@@ -34,6 +50,18 @@ export function linkPublico(id) {
   return `${window.location.origin}/f/${id}`;
 }
 
+// ---------- Login ----------
+// As duas devolvem { token, usuario }: guarde com guardarSessao() (services/sessao.js)
+export const entrar = (email, senha) => pedir('/api/auth/login', { metodo: 'POST', corpo: { email, senha } });
+export const cadastrarConta = (nome, email, senha) => pedir('/api/auth/cadastro', { metodo: 'POST', corpo: { nome, email, senha } });
+export const buscarUsuarioLogado = () => pedir('/api/auth/eu');
+
+// ---------- Usuários (só admin) ----------
+export const listarUsuarios = () => pedir('/api/usuarios');
+export const criarUsuario = (dados) => pedir('/api/usuarios', { metodo: 'POST', corpo: dados });
+export const alterarUsuario = (id, dados) => pedir(`/api/usuarios/${id}`, { metodo: 'PUT', corpo: dados });
+export const excluirUsuario = (id) => pedir(`/api/usuarios/${id}`, { metodo: 'DELETE' });
+
 // ---------- Produtos ----------
 export const listarProdutos = () => pedir('/api/produtos');
 export const buscarProduto = (id) => pedir(`/api/produtos/${id}`);
@@ -43,7 +71,10 @@ export const excluirProduto = (id) => pedir(`/api/produtos/${id}`, { metodo: 'DE
 
 // ---------- Pesquisas ----------
 export const listarFormularios = () => pedir('/api/formularios');
+// Pública: só para o link de resposta (ResponderView). As telas internas usam buscarMinhaPesquisa.
 export const buscarFormulario = (id) => pedir(`/api/formularios/${id}`);
+// Editor e dashboard: confere o dono (pesquisa de outro usuário = "não encontrada")
+export const buscarMinhaPesquisa = (id) => pedir(`/api/formularios/${id}/detalhes`);
 export const criarFormulario = (dados) => pedir('/api/formularios', { metodo: 'POST', corpo: dados });
 export const alterarFormulario = (id, dados) => pedir(`/api/formularios/${id}`, { metodo: 'PUT', corpo: dados });
 export const excluirFormulario = (id) => pedir(`/api/formularios/${id}`, { metodo: 'DELETE' });
@@ -83,10 +114,11 @@ export const excluirTema = (id) => pedir(`/api/temas/${id}`, { metodo: 'DELETE' 
 export async function baixarExcel(id, titulo) {
   let resposta;
   try {
-    resposta = await fetch(`${URL_API}/api/formularios/${id}/exportar`);
+    resposta = await fetch(`${URL_API}/api/formularios/${id}/exportar`, { headers: cabecalhoDoLogin() });
   } catch {
     throw new Error('Não foi possível falar com a API.');
   }
+  conferirLogin(resposta);
   if (!resposta.ok) throw new Error(`Erro ${resposta.status} ao gerar o Excel`);
   const arquivo = await resposta.blob();
   const nome = (titulo || `pesquisa-${id}`).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-');

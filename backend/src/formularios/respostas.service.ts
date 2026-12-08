@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { Usuario } from '../usuarios/usuario.entity';
 import { FormulariosService } from './formularios.service';
 import { aplicarRamificacao, validarValor } from './regras';
 import { RespostaDto } from './resposta.dto';
@@ -44,9 +45,10 @@ export class RespostasService {
     return salva;
   }
 
-  async excluir(id: number) {
+  async excluir(id: number, usuario: Usuario) {
     const resposta = await this.respostas.findOneBy({ id });
     if (!resposta) throw new NotFoundException('Resposta não encontrada');
+    await this.formularios.buscarDoUsuario(resposta.formularioId, usuario); // só o dono da pesquisa (ou o admin)
     await this.respostas.delete({ id });
   }
 }

@@ -8,6 +8,18 @@ CREATE TABLE IF NOT EXISTS produtos (
   estoque INT            NOT NULL DEFAULT 0
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
+-- Quem pode entrar no sistema. perfil: 'admin' (vê tudo e cadastra usuários) ou 'usuario' (só as próprias pesquisas).
+-- A senha nunca é guardada: só o hash do bcrypt. O primeiro admin é criado pela tela de login do site.
+CREATE TABLE IF NOT EXISTS usuarios (
+  id         INT AUTO_INCREMENT PRIMARY KEY,
+  nome       VARCHAR(100) NOT NULL,
+  email      VARCHAR(150) NOT NULL,
+  senha_hash VARCHAR(100) NOT NULL,
+  perfil     VARCHAR(10)  NOT NULL DEFAULT 'usuario',
+  criado_em  DATETIME     NOT NULL,
+  UNIQUE KEY uq_usuarios_email (email)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+
 -- Pastas para organizar as pesquisas (ex.: "Clientes", "RH", "Eventos 2026")
 CREATE TABLE IF NOT EXISTS pastas (
   id        INT AUTO_INCREMENT PRIMARY KEY,
@@ -28,6 +40,7 @@ CREATE TABLE IF NOT EXISTS formularios (
   mensagem_final       VARCHAR(500) NULL,
   ativo                TINYINT(1)   NOT NULL DEFAULT 1,
   visualizacoes        INT          NOT NULL DEFAULT 0,
+  usuario_id           INT          NULL,
   pasta_id             INT          NULL,
   etiquetas            LONGTEXT     NULL,
   arquivado            TINYINT(1)   NOT NULL DEFAULT 0,
@@ -36,6 +49,10 @@ CREATE TABLE IF NOT EXISTS formularios (
   criado_em            DATETIME     NOT NULL,
   atualizado_em        DATETIME     NOT NULL,
   INDEX idx_formularios_pasta (pasta_id),
+  INDEX idx_formularios_usuario (usuario_id),
+  -- Excluir um usuário não exclui as pesquisas dele: elas ficam sem dono (só o admin vê)
+  CONSTRAINT fk_formularios_usuario FOREIGN KEY (usuario_id)
+    REFERENCES usuarios (id) ON DELETE SET NULL,
   -- Excluir uma pasta não exclui as pesquisas: elas ficam "sem pasta"
   CONSTRAINT fk_formularios_pasta FOREIGN KEY (pasta_id)
     REFERENCES pastas (id) ON DELETE SET NULL

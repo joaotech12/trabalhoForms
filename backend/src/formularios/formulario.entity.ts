@@ -46,6 +46,12 @@ export class Formulario {
   @Column({ type: 'int', default: 0 })
   visualizacoes: number;
 
+  // Dono da pesquisa: o usuário normal só vê as dele; o admin vê todas.
+  // null = pesquisa antiga (de antes do login) ou de um usuário excluído: só o admin vê.
+  @ApiPropertyOptional({ example: 1, nullable: true })
+  @Column({ name: 'usuario_id', type: 'int', nullable: true })
+  usuarioId: number | null;
+
   // ----- Organização (Painel): pasta, etiquetas, arquivo e favoritos -----
 
   @ApiPropertyOptional({ example: 1, nullable: true })

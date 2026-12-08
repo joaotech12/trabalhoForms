@@ -6,7 +6,7 @@
 // para quem está respondendo nunca ver uma pergunta pela metade.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
-import { alterarFormulario, buscarFormulario, criarFormulario } from '@/services/api';
+import { alterarFormulario, buscarMinhaPesquisa, criarFormulario } from '@/services/api';
 import { avisar, avisarErro } from '@/services/avisos';
 import { copiaDoModelo } from '@/services/modelos';
 import { dadosParaEnvio, novoFormulario, temaCompleto, temOpcoesEditaveis } from '@/services/tipos';
@@ -50,7 +50,8 @@ export function useEditor(props, { aoProblema = () => {} } = {}) {
     carregando.value = true;
     erroCarga.value = '';
     try {
-      const f = id.value ? await buscarFormulario(id.value) : (copiaDoModelo(rota.query.modelo) ?? novoFormulario());
+      // buscarMinhaPesquisa confere o dono: pesquisa de outro usuário = "não encontrada"
+      const f = id.value ? await buscarMinhaPesquisa(id.value) : (copiaDoModelo(rota.query.modelo) ?? novoFormulario());
       f.tema = temaCompleto(f.tema); // formulários antigos ganham os campos novos do tema
       formulario.value = f;
       original.value = id.value ? texto() : '';
