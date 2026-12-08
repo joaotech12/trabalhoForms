@@ -2,9 +2,9 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 
-import { AuthService } from './auth.service';
-import { RegisterDto } from './dto/register.dto';
-import { LoginDto } from './dto/login.dto';
+import { AuthService } from './service';
+import { RegisterDto } from './register.dto';
+import { LoginDto } from './login.dto';
 
 @ApiTags('Autenticação')
 @Controller('auth')

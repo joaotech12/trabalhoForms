@@ -4,9 +4,6 @@ import Default from '../layout/Default.vue';
 
 
 
-import { useRouter } from 'vue-router'
-
-
 import { ref } from 'vue'
 
 import { useRoute, useRouter } from 'vue-router'
@@ -27,7 +24,7 @@ async function login() {
   mensagem.value = ''
 
 
-
+//chamar api
 
   router.push('/dashboard')
 }

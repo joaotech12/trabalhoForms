@@ -61,7 +61,7 @@ async function cadastrar() {
           
         </div>
 
-        <form @submit.prevent="submitForm">
+        <form @submit.prevent="cadastrar">
 
           <div v-if="!isLogin" class="form-group">
             <label>Nome Completo</label>
