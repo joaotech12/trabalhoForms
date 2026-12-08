@@ -4,6 +4,8 @@ import { FormulariosModule } from './formularios/formularios.module';
 import { ProdutosModule } from './produtos/produtos.module';
 import { PastasModule } from './pastas/pastas.module';
 import { TemasModule } from './temas/temas.module';
+import { AuthModule } from './auth/auth.module';
+
 
 // Sem os dados do banco a API não tem como funcionar: avisa logo na subida
 const obrigatorias = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'];
@@ -27,6 +29,7 @@ if (faltando.length > 0) {
       autoLoadEntities: true,
       // As tabelas já existem no alwaysdata (banco/schema.sql); o TypeORM nunca as altera
       synchronize: false,
+      AuthModule,
     }),
     ProdutosModule,
     FormulariosModule,
