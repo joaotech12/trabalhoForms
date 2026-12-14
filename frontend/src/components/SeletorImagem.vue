@@ -1,9 +1,8 @@
 <script setup>
-// Escolher uma imagem: enviar arquivo (reduzido automaticamente), colar URL ou usar uma pronta
+// Escolher uma imagem: enviar arquivo (reduzido automaticamente) ou usar uma pronta da galeria
 import { ref } from 'vue';
 import { avisar } from '@/services/avisos';
-import { IMAGENS_PRONTAS, imagemAbre, reduzirImagem } from '@/services/imagens';
-import { imagemSegura } from '@/services/tema';
+import { IMAGENS_PRONTAS, reduzirImagem } from '@/services/imagens';
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -14,7 +13,6 @@ const props = defineProps({
 });
 const emit = defineEmits(['update:modelValue']);
 
-const url = ref(props.modelValue.startsWith('http') ? props.modelValue : '');
 const processando = ref(false);
 const mostrarProntas = ref(false);
 
@@ -25,7 +23,6 @@ async function escolherArquivo(evento) {
   processando.value = true;
   try {
     emit('update:modelValue', await reduzirImagem(arquivo, { tamanhoMaximo: props.tamanhoMaximo, formato: props.formato }));
-    url.value = '';
   } catch (e) {
     avisar(e.message, 'erro');
   } finally {
@@ -33,25 +30,7 @@ async function escolherArquivo(evento) {
   }
 }
 
-// Antes de usar, confere o formato do endereço e se a imagem abre de verdade
-async function usarUrl() {
-  const endereco = url.value.trim();
-  if (!endereco) return;
-  if (!imagemSegura(endereco)) {
-    return avisar('Esse endereço não é aceito: ele precisa começar com http:// ou https:// e não pode ter espaços, aspas ou parênteses.', 'erro', 7000);
-  }
-  processando.value = true;
-  const abriu = await imagemAbre(endereco);
-  processando.value = false;
-  if (!abriu) {
-    return avisar('Não consegui abrir uma imagem nesse link. Clique com o botão direito na imagem e use "Copiar endereço da imagem", ou baixe e use "Enviar".', 'erro', 8000);
-  }
-  emit('update:modelValue', endereco);
-  avisar('Imagem aplicada');
-}
-
 function usarPronta(endereco) {
-  url.value = endereco;
   emit('update:modelValue', endereco);
   mostrarProntas.value = false;
 }
@@ -70,17 +49,13 @@ function usarPronta(endereco) {
           <input type="file" accept="image/*" hidden @change="escolherArquivo" />
         </label>
         <button v-if="prontas" class="botao pequeno" @click="mostrarProntas = !mostrarProntas">🖼 Galeria</button>
-        <button v-if="modelValue" class="botao pequeno perigo" @click="emit('update:modelValue', ''); url = ''">Remover</button>
+        <button v-if="modelValue" class="botao pequeno perigo" @click="emit('update:modelValue', '')">Remover</button>
       </div>
     </div>
     <div v-if="mostrarProntas" class="galeria">
       <button v-for="img in IMAGENS_PRONTAS" :key="img" class="pronta" @click="usarPronta(img)">
         <img :src="img.replace('w=1600', 'w=240')" alt="" loading="lazy" />
       </button>
-    </div>
-    <div class="linha">
-      <input v-model="url" placeholder="...ou cole o endereço (URL) de uma imagem" @keydown.enter="usarUrl" />
-      <button type="button" class="botao pequeno" :disabled="processando" @click="usarUrl">{{ processando ? 'Testando…' : 'Usar' }}</button>
     </div>
   </div>
 </template>
