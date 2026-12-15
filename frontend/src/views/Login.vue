@@ -4,6 +4,7 @@ import Default from '../layout/Default.vue';
 
 
 
+
 import { ref } from 'vue'
 
 import { useRoute, useRouter } from 'vue-router'
@@ -34,7 +35,7 @@ async function login() {
 
 <template>
   <div class="container">
-    <h1>Entrar na Plataforma</h1>
+    <h1>Acessar a Conta </h1>
 
     
     <form @submit.prevent="login">
@@ -87,7 +88,7 @@ input {
 button {
   width: 100%;
   padding: 12px;
-  background: #2563eb;
+  background: hsl(0, 0%, 0%);
   color: white;
   border: none;
 }

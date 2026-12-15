@@ -15,7 +15,7 @@ const email = ref('')
 const senha = ref('')
 const mensagem = ref('')
 const carregando = ref(false)
-
+const showPassword =ref(false)
 async function cadastrar() {
   carregando.value = true
   mensagem.value = ''
@@ -123,7 +123,7 @@ async function cadastrar() {
             Já tem uma conta?
           </template>
 
-          <a href="#" @click.prevent="toggleMode">
+          <a href="/login" @click.prevent="toggleMode">
             {{ isLogin ? 'Inscrever-se' : 'Conecte-se' }}
           </a>
         </div>
