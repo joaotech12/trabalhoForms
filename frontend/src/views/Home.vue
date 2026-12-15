@@ -122,10 +122,10 @@ async function cadastrar() {
           <template v-else>
             Já tem uma conta?
           </template>
-
-          <a href="/login" @click.prevent="toggleMode">
-            {{ isLogin ? 'Inscrever-se' : 'Conecte-se' }}
-          </a>
+          <RouterLink to="/login">
+             {{ isLogin ? 'Inscrever-se' : 'Conecte-se' }}
+          </RouterLink>
+          
         </div>
 
       </div>

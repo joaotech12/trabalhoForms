@@ -24,10 +24,15 @@ const mensagem = ref('')
 async function login() {
   mensagem.value = ''
 
-
+  try {
+    guardarSessao(await entrar(email.value,senha.value))
+    router.push('/')
+  } catch (e) {
+     mensagem.value = (e as Error).message
+  }
 //chamar api
 
-  router.push('/dashboard')
+  
 }
 </script>
 
