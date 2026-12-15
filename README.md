@@ -1,8 +1,56 @@
 Link do trello: https://trello.com/b/zDD2tLqQ/grupo-2
 
+## Como rodar
+
+```
+Navegador (Vue 3)  →  API NestJS  →  MySQL no alwaysdata
+localhost:3000        localhost:8080   (online, fora do Docker)
+```
+
+### 1. O que precisa ter instalado
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) aberto e rodando.
+- Não precisa de Node.js: tudo é baixado e compilado dentro do Docker.
+
+### 2. Criar o arquivo `.env`
+Na raiz do projeto, copie o `.env.example` para um arquivo chamado `.env` e preencha:
+
+| Variável | O que colocar |
+|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Dados do MySQL do alwaysdata (peça ao grupo ou crie a sua conta) |
+| `JWT_SEGREDO` | Um texto longo e aleatório (ex.: 40 letras e números) |
+
+O `.env` tem senha, por isso **não vai para o GitHub** (está no `.gitignore`). Sem ele a aplicação não sobe.
+
+### 3. Criar as tabelas (só na primeira vez)
+- **Banco novo:** no phpMyAdmin do alwaysdata, aba "SQL", rode `banco/schema.sql`.
+- **Banco que já existia antes do login:** rode só `banco/perfis-de-acesso.sql`.
+
+### 4. Subir
+```
+docker compose up --build
+```
+- Site: http://localhost:3000
+- API: http://localhost:8080 · Swagger: http://localhost:8080/api/docs
+
+A **primeira conta** criada pelo site vira administradora.
+
+### 5. Desligar
+```
+docker compose down
+```
+
+### Problemas comuns
+| Mensagem | Solução |
+|---|---|
+| `env file ... .env not found` | Falta o `.env` (passo 2) |
+| `Faltam variáveis no .env: ...` | Preencha as variáveis citadas |
+| `ATENÇÃO: faltam as tabelas ...` | Rode o SQL do passo 3 |
+| `port is already allocated` | Outro programa usa a porta 3000 ou 8080: feche-o |
+| Site abre, mas diz que não fala com a API | Veja o log da API: `docker compose logs api` |
+
 ## Endpoints da API
 
-API em `http://localhost:8080` · Swagger em `http://localhost:8080/api/docs` · exemplos em `Backend/Api.http`
+API em `http://localhost:8080` · Swagger em `http://localhost:8080/api/docs` · exemplos em `backend/Api.http`
 
 Acesso: **Público** = sem login · **Login** = precisa do token (`Authorization: Bearer ...`) · **Admin** = só administrador.
 Nas rotas de pesquisa com **Login**, o usuário normal só mexe nas próprias pesquisas; o admin, em todas.
