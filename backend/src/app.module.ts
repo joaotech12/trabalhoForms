@@ -28,6 +28,7 @@ if (faltando.length > 0) {
       autoLoadEntities: true,
       // As tabelas já existem no alwaysdata (banco/schema.sql); o TypeORM nunca as altera
       synchronize: false,
+ 
     }),
     ProdutosModule,
     FormulariosModule,

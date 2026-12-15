@@ -50,10 +50,13 @@ export function linkPublico(id) {
   return `${window.location.origin}/f/${id}`;
 }
 
+//-----------USUARIOS------------
+export const fazerLogin = (dados)=>pedir("/api/auth/login",{ metodo: 'POST', corpo: dados }) 
+export const fazercadastro = (dados)=>pedir("/api/auth/cadastro",{ metodo: 'POST', corpo: dados })
 // ---------- Login ----------
 // As duas devolvem { token, usuario }: guarde com guardarSessao() (services/sessao.js)
-export const entrar = (email, senha) => pedir('/api/auth/login', { metodo: 'POST', corpo: { email, senha } });
-export const cadastrarConta = (nome, email, senha) => pedir('/api/auth/cadastro', { metodo: 'POST', corpo: { nome, email, senha } });
+export const entrar = (email, senha) => pedir('/api/api/auth/login', { metodo: 'POST', corpo: { email, senha } });
+export const cadastrarConta = (nome, email, senha) => pedir('/api/api/auth/cadastro', { metodo: 'POST', corpo: { nome, email, senha } });
 export const buscarUsuarioLogado = () => pedir('/api/auth/eu');
 
 // ---------- Usuários (só admin) ----------
@@ -63,6 +66,7 @@ export const alterarUsuario = (id, dados) => pedir(`/api/usuarios/${id}`, { meto
 export const excluirUsuario = (id) => pedir(`/api/usuarios/${id}`, { metodo: 'DELETE' });
 
 // ---------- Produtos ----------
+
 export const listarProdutos = () => pedir('/api/produtos');
 export const buscarProduto = (id) => pedir(`/api/produtos/${id}`);
 export const criarProduto = (dados) => pedir('/api/produtos', { metodo: 'POST', corpo: dados });

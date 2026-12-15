@@ -1,5 +1,10 @@
 <script setup lang="ts">
 
+import Default from '../layout/Default.vue';
+
+
+
+
 import { ref } from 'vue'
 
 import { useRoute, useRouter } from 'vue-router'
@@ -9,6 +14,7 @@ import { entrar } from '@/services/api'
 import { guardarSessao } from '@/services/sessao'
 
 const rota = useRoute()
+
 const router = useRouter()
 
 const email = ref('')
@@ -19,20 +25,22 @@ async function login() {
   mensagem.value = ''
 
   try {
-    // A API confere e-mail e senha e devolve { token, usuario } (o usuário vem com o perfil)
-    guardarSessao(await entrar(email.value, senha.value))
-    // Volta para a tela que a pessoa tentou abrir (só caminhos do próprio site); senão, o painel
-    const voltar = String(rota.query.voltar ?? '')
-    router.replace(voltar.startsWith('/') && !voltar.startsWith('//') ? voltar : '/')
+    guardarSessao(await entrar(email.value,senha.value))
+    router.push('/')
   } catch (e) {
-    mensagem.value = (e as Error).message
+     mensagem.value = (e as Error).message
   }
+//chamar api
+
+  
 }
 </script>
 
+
+
 <template>
   <div class="container">
-    <h1>Entrar na Plataforma</h1>
+    <h1>Acessar a Conta </h1>
 
     
     <form @submit.prevent="login">
@@ -85,8 +93,9 @@ input {
 button {
   width: 100%;
   padding: 12px;
-  background: #2563eb;
+  background: hsl(0, 0%, 0%);
   color: white;
   border: none;
 }
 </style>
+>>>>>>> stage:frontend/src/views/Login.vue
