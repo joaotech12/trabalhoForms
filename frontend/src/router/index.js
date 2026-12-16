@@ -31,6 +31,8 @@ const routes = [
   // Telas de entrada: sem o menu (publico) e só para quem ainda não entrou (entrada)
   { path: '/login', name: 'login', component: () => import('@/views/Login.vue'), meta: { publico: true, entrada: true, titulo: 'Entrar' } },
   { path: '/cadastro', name: 'cadastro', component: () => import('@/views/Home.vue'), meta: { publico: true, entrada: true, titulo: 'Criar conta' } },
+  // Minha conta: cada um muda o próprio nome e a senha
+  { path: '/conta', name: 'conta', component: () => import('@/modulos/conta/ContaView.vue'), meta: { titulo: 'Minha conta' } },
   // Cadastro de usuários: só o administrador
   { path: '/usuarios', name: 'usuarios', component: () => import('@/views/UsuariosView.vue'), meta: { titulo: 'Usuários', soAdmin: true } },
   { path: '/:caminho(.*)*', name: 'nao-encontrado', component: () => import('@/views/NaoEncontradoView.vue') },

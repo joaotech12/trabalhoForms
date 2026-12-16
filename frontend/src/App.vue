@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { UserRound } from 'lucide-vue-next';
 import Botao from '@/comum/components/Botao.vue';
 import { buscarUsuarioLogado } from '@/services/api';
 import { avisos, fecharAviso } from '@/services/avisos';
@@ -35,7 +36,12 @@ onMounted(async () => {
 
     <nav v-if="sessao.usuario" class="topo-sistema__conta" aria-label="Sua conta">
       <RouterLink v-if="ehAdmin" to="/usuarios" class="topo-sistema__link">Usuários</RouterLink>
-      <span class="topo-sistema__nome">{{ sessao.usuario.nome }}</span>
+      <!-- O nome leva para "Minha conta" (no celular fica só o ícone) -->
+      <RouterLink to="/conta" class="topo-sistema__link topo-sistema__conta-link" title="Minha conta">
+        <UserRound :size="16" aria-hidden="true" />
+        <span class="topo-sistema__nome">{{ sessao.usuario.nome }}</span>
+        <span class="so-leitor">(minha conta)</span>
+      </RouterLink>
       <span class="topo-sistema__perfil" :class="{ 'topo-sistema__perfil--admin': ehAdmin }">
         {{ ehAdmin ? 'Admin' : 'Usuário' }}
       </span>
@@ -81,6 +87,7 @@ onMounted(async () => {
 .topo-sistema__link { color: var(--cor-texto-suave); text-decoration: none; }
 .topo-sistema__link:hover,
 .topo-sistema__link.router-link-active { color: var(--cor-texto); }
+.topo-sistema__conta-link { display: inline-flex; align-items: center; gap: var(--espaco-1); }
 .topo-sistema__nome { color: var(--cor-texto); }
 .topo-sistema__perfil {
   padding: 2px var(--espaco-2);

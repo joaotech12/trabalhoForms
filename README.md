@@ -61,6 +61,7 @@ Nas rotas de pesquisa com **Login**, o usuário normal só mexe nas próprias pe
 | POST | `/api/auth/cadastro` | Público | Cria conta e já entra (a primeira conta vira admin) |
 | POST | `/api/auth/login` | Público | Entra com e-mail e senha e recebe o token |
 | GET | `/api/auth/eu` | Login | Dados de quem está logado |
+| PUT | `/api/auth/eu` | Login | Minha conta: muda o próprio nome e/ou a senha (pede a senha atual) |
 
 ### Usuários
 | Método | Rota | Acesso | O que faz |

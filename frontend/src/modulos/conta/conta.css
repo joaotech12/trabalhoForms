@@ -1,0 +1,33 @@
+/* Peças repetidas nas seções da tela "Minha conta" (folha, rótulo, campo, erro).
+   Este arquivo é global: os nomes terminam em "-conta" para não pegar outras telas. */
+
+/* Cada seção é uma "folha" branca sobre o papel */
+.folha-conta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-6);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--canto-grande);
+  background: var(--cor-fundo);
+}
+.folha-conta__titulo { font-size: 1.25rem; }
+.folha-conta__texto { margin-top: calc(var(--espaco-3) * -1); font-size: 0.9rem; color: var(--cor-texto-suave); }
+.folha-conta__rodape { display: flex; justify-content: flex-end; }
+
+.campo-conta { display: flex; flex-direction: column; gap: var(--espaco-2); }
+.campo-conta__rotulo { font-size: 0.85rem; font-weight: 500; color: var(--cor-texto); }
+.campo-conta__entrada {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--canto);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 0.95rem;
+}
+.campo-conta__entrada:focus { outline: 2px solid var(--cor-texto); outline-offset: 1px; border-color: var(--cor-borda); box-shadow: none; }
+
+.erro-conta { font-size: 0.85rem; color: var(--cor-perigo); }

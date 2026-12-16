@@ -1,5 +1,6 @@
-import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Put } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -9,7 +10,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { Publico, UsuarioLogado } from './acesso';
-import { LoginDto, UsuarioDto } from './usuario.dto';
+import { AlterarMinhaContaDto, LoginDto, UsuarioDto } from './usuario.dto';
 import { Usuario } from './usuario.entity';
 import { UsuariosService } from './usuarios.service';
 
@@ -44,5 +45,15 @@ export class AuthController {
   @ApiUnauthorizedResponse({ description: 'Sem login ou token vencido' })
   eu(@UsuarioLogado() usuario: Usuario) {
     return usuario;
+  }
+
+  @Put('eu')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Minha conta: muda o próprio nome e/ou a senha (a senha atual é obrigatória para trocar a senha)' })
+  @ApiOkResponse({ type: Usuario })
+  @ApiBadRequestResponse({ description: 'Dados inválidos ou senha atual errada' })
+  @ApiUnauthorizedResponse({ description: 'Sem login ou token vencido' })
+  alterarMinhaConta(@UsuarioLogado() usuario: Usuario, @Body() dados: AlterarMinhaContaDto) {
+    return this.usuarios.alterarMinhaConta(usuario, dados);
   }
 }
