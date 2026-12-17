@@ -112,7 +112,7 @@ async function cadastrar() {
             {{ isLogin ? 'Continue' : 'Criar uma conta' }}
           </button>
 
-          <!--  -->
+          <p v-if="mensagem" class="erro" role="alert">{{ mensagem }}</p>
         </form>
 
         <div class="signup-text">
@@ -336,6 +336,13 @@ a:hover {
 
 .continue-button:hover {
   background: #333;
+}
+
+.erro {
+  color: var(--cor-perigo);
+  font-size: 14px;
+  text-align: center;
+  margin: 12px 0 0;
 }
 
 .signup-text {
