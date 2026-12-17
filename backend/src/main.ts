@@ -8,8 +8,6 @@ import { AppModule } from './app.module';
 
 async function iniciar() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  app.setGlobalPrefix('api');
-
 
   // O logotipo vai em base64 dentro do JSON; o limite padrão (100 kb) é pequeno demais
   app.useBodyParser('json', { limit: '5mb' });
@@ -38,7 +36,7 @@ async function iniciar() {
 async function conferirTabelas(banco: DataSource) {
   const linhas: Record<string, string>[] = await banco.query('SHOW TABLES');
   const existentes = new Set(linhas.map((linha) => Object.values(linha)[0]));
-  const faltam = ['usuarios', 'produtos', 'pastas', 'formularios', 'respostas', 'sessoes', 'temas','users'].filter((t) => !existentes.has(t));
+  const faltam = ['usuarios', 'produtos', 'pastas', 'formularios', 'respostas', 'sessoes', 'temas'].filter((t) => !existentes.has(t));
   if (faltam.length) {
     console.warn(`ATENÇÃO: faltam as tabelas ${faltam.join(', ')}. Rode banco/schema.sql no phpMyAdmin do alwaysdata.`);
   }
