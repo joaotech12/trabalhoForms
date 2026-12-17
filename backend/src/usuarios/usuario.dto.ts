@@ -39,6 +39,30 @@ export class UsuarioDto {
   perfil?: Perfil;
 }
 
+// "Minha conta": a própria pessoa muda o nome e/ou a senha.
+// Para trocar a senha precisa informar a atual (protege quem esqueceu o computador logado).
+// E-mail e perfil não mudam aqui: o perfil só o admin troca.
+export class AlterarMinhaContaDto {
+  @ApiPropertyOptional({ example: 'Maria S.' })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty({ message: 'Informe o nome' })
+  @MaxLength(100)
+  nome?: string;
+
+  @ApiPropertyOptional({ example: 'senha123', description: 'Obrigatória quando novaSenha vier' })
+  @IsOptional()
+  @IsString()
+  senhaAtual?: string;
+
+  @ApiPropertyOptional({ example: 'novaSenha123', minLength: 6 })
+  @IsOptional()
+  @IsString()
+  @MinLength(6, { message: 'A nova senha precisa ter pelo menos 6 caracteres' })
+  @MaxLength(72)
+  novaSenha?: string;
+}
+
 // Alteração pelo admin: tudo opcional; senha só muda se vier
 export class AlterarUsuarioDto {
   @ApiPropertyOptional({ example: 'Maria S.' })

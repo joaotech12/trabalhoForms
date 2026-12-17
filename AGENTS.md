@@ -94,7 +94,8 @@ frontend/src/
   services/           lógica sem tela (api, regras, tipos, tema, estatísticas)
   components/, views/, style.css   ANTIGOS: migram para modulos/ conforme cada tela é refeita
 ```
-- Áreas prontas: `modulos/formularios/` (página inicial) e `modulos/editor/` (barra, abas, prévia, publicar).
+- Áreas prontas: `modulos/formularios/` (página inicial), `modulos/editor/` (barra, abas, prévia, publicar) e
+  `modulos/conta/` (Minha conta: nome e senha, rota `PUT /api/auth/eu`).
 - A tela só mostra e reage; carregar/salvar fica no `use*.js`. Arquivos pequenos, uma função cada.
 - HTML semântico (`main`, `nav`, `section`, `dialog`, `ul/li`, `aria-*`), `<style scoped>` com nomes
   no estilo BEM (`item__status--aberto`), cores e espaços sempre por variáveis. Ícones: `lucide-vue-next`.

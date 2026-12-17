@@ -3,7 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { compare, hash } from 'bcryptjs';
 import { Repository } from 'typeorm';
-import { AlterarUsuarioDto, UsuarioDto } from './usuario.dto';
+import { AlterarMinhaContaDto, AlterarUsuarioDto, UsuarioDto } from './usuario.dto';
 import { Usuario } from './usuario.entity';
 
 @Injectable()
@@ -82,6 +82,29 @@ export class UsuariosService {
     if (dados.senha !== undefined) mudancas.senhaHash = await hash(dados.senha, 10);
     if (Object.keys(mudancas).length) await this.usuarios.update({ id }, mudancas);
     return this.buscar(id);
+  }
+
+  // "Minha conta": cada um muda o próprio nome e a própria senha (o perfil não muda aqui)
+  async alterarMinhaConta(eu: Usuario, dados: AlterarMinhaContaDto) {
+    const mudancas: Partial<Usuario> = {};
+    if (dados.nome !== undefined) mudancas.nome = dados.nome.trim();
+
+    if (dados.novaSenha !== undefined) {
+      if (!dados.senhaAtual) throw new BadRequestException('Informe a senha atual para trocar a senha');
+      const comSenha = await this.usuarios
+        .createQueryBuilder('u')
+        .addSelect('u.senhaHash') // a senha não vem por padrão (select: false na entity)
+        .where('u.id = :id', { id: eu.id })
+        .getOne();
+      // 400 e não 401: com 401 o site entenderia "sessão vencida" e mandaria para o login
+      if (!comSenha || !(await compare(dados.senhaAtual, comSenha.senhaHash))) {
+        throw new BadRequestException('A senha atual não confere');
+      }
+      mudancas.senhaHash = await hash(dados.novaSenha, 10);
+    }
+
+    if (Object.keys(mudancas).length) await this.usuarios.update({ id: eu.id }, mudancas);
+    return this.buscar(eu.id);
   }
 
   async excluir(id: number, quemPede: Usuario) {

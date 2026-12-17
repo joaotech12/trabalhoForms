@@ -21,6 +21,20 @@ Content-Type: application/json
 GET {{api}}/api/auth/eu
 Authorization: Bearer {{token}}
 
+### Minha conta: mudar o próprio nome
+PUT {{api}}/api/auth/eu
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Maria S." }
+
+### Minha conta: trocar a senha (senha atual errada deve dar 400)
+PUT {{api}}/api/auth/eu
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "senhaAtual": "senha123", "novaSenha": "novaSenha123" }
+
 ### Sem token (deve dar 401)
 GET {{api}}/api/formularios
 
